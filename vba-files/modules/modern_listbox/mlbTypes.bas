@@ -1,9 +1,6 @@
 Attribute VB_Name = "mlbTypes"
 Option Explicit
 
-' ExcelMacroMastery.com
-' Author: Paul Kelly
-' YouTube Video: https://youtu.be/QYW1SlKfKdM
 ' Description: Custom types for the Listbox
 
 Public Type visibleRecordRange
@@ -24,6 +21,9 @@ Public Type checkboxAttributes
     tag As String
     top As Long
     width As Long
+    borderStyle As Long
+    borderColor As Long
+    SpecialEffect AS Long
 End Type
 
 Public Type controlPosition

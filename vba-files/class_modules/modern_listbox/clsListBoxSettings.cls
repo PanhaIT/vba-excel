@@ -23,8 +23,11 @@ Public Enum sortOrder
     soNeutral = 0
     soAscending = 1
     soDescending = -1
-End Enum
+End Enum  
 
+Public checkBoxSpecialEffect AS Long
+Public checkBoxBorderStyle AS Long
+Public checkBoxBorderColor AS Long
 Public checkboxPadding As Long
 Public checkboxLeft As Long
 Public dataFontColor As Long
@@ -63,6 +66,9 @@ Public paginationButtonLimit
 Public rowFramePaddingLeft As Long
 Public rowFramePaddingRight As Long
 Public rowSelectionColor As Long
+Public searchBoxEffect As Long
+Public searchBoxborderColor As Long
+Public searchBoxborderStyle As Long  
 Public searchBoxFontName As String
 Public searchBoxFontSize As Long
 Public searchBoxHeight As Long
@@ -78,20 +84,23 @@ Public scrollHeightPadding As Long
 Private Sub Class_Initialize()
     checkboxPadding = 0
     checkboxLeft = 0
+    checkBoxSpecialEffect = fmButtonEffectSunken
+    checkBoxBorderStyle = fmBorderStyleSingle
+    checkBoxBorderColor = rgb(199, 196, 196)
     dataFontColor =  rgb(32, 32, 32)
     dataFontName = "Khmer OS Battambang"
     dataFontSize = 11
     dataRowPaddingTop = 6
     dataRowPaddingBottom = 10
     recordsPerPage = 15
-    columnHeaderBackgroundColor = rgb(221, 221, 221)
+    columnHeaderBackgroundColor = rgb(230, 230, 230)
     columnHeaderFontColor =  rgb(36, 36, 36)
     columnHeaderFontName = "Khmer OS Battambang"
     columnHeaderFontSize = 11
     headerRowPaddingTop = 6
     headerRowPaddingBottom = 12
-    hoverColorheader =  rgb(236, 238, 240)
-    hoverColorRow = rgbLightGray
+    hoverColorheader = rgb(230, 230, 230)' rgb(236, 238, 240)
+    hoverColorRow = rgb(230, 230, 230) 'rgbLightGray
     labelWidthDefault = 100
     labelNoRecordWidth = 200
     labelPadding = 0
@@ -109,8 +118,11 @@ Private Sub Class_Initialize()
     paginationLabelWidth = 10
     paginationPaddingRight = 10
     paginationButtonLimit = 10
-    rowSelectionColor =  rgb(240, 240, 240)
+    rowSelectionColor = rgb(230, 230, 230)' ' rgb(240, 240, 240)
     searchBoxFontName = "Khmer OS Battambang"
+    searchBoxEffect = fmButtonEffectSunken
+    searchBoxborderColor = rgb(199, 196, 196)
+    searchBoxborderStyle = fmBorderStyleSingle
     searchBoxFontSize = 11
     searchBoxHeight = 30
     searchBoxWidth = 150
@@ -130,12 +142,15 @@ End Sub
 Public Property Get GetCheckboxLeft() As Long
     GetCheckboxLeft = checkboxLeft
 End Property
+
 Public Property Get getCheckboxHeight() As Long
     getCheckboxHeight = (getDataLabelHeight() / 1.5) + 4
 End Property
+
 Public Property Get getCheckboxTop() As Long
     getCheckboxTop = getDataLabelTop() + checkboxPadding
 End Property
+
 Public Property Get getCheckboxWidth() As Long
     getCheckboxWidth = getCheckboxHeight()
 End Property
@@ -151,15 +166,19 @@ End Property
 Public Property Get getDataFontUnderline() As Boolean
     getDataFontUnderline = False
 End Property
+
 Public Property Get getDataLabelHeight() As Long
     getDataLabelHeight = dataFontSize * 1.5  + 4 'labelHeight
 End Property
+
 Public Property Get getDataLabelPaddingLeft() As Long
     getDataLabelPaddingLeft = labelPadding
 End Property
+
 Public Property Get getDataLabelTextAlign() As fmTextAlign
     getDataLabelTextAlign = fmTextAlignLeft
 End Property
+
 Public Property Get getDataLabelTop() As Long
     getDataLabelTop = dataRowPaddingTop
 End Property
@@ -175,12 +194,15 @@ End Property
 Public Property Get getColumnHeaderLabelHeight() As Long
     getColumnHeaderLabelHeight = columnHeaderFontSize * 1.5
 End Property
+
 Public Property Get getColumnHeaderRowHeight() As Long
     getColumnHeaderRowHeight = getColumnHeaderLabelHeight() + (headerRowPaddingTop + headerRowPaddingBottom)
 End Property
+
 Public Property Get getColumnHeaderLabelTop() As Long
     getColumnHeaderLabelTop = headerRowPaddingTop
 End Property
+
 'Public Property Get getHighlightColorSelection() As Long
 '    getHighlightColorSelection = rgbLightBlue
 'End Property
@@ -192,15 +214,19 @@ Public Property Get GetLabelSortSymbol(ByVal sortDirection As sortOrder) As Stri
         Case soDescending: GetLabelSortSymbol = ChrW(&HE092)
     End Select
 End Property
+
 Public Property Get GetLabelSortSymbolWidth() As Long
     GetLabelSortSymbolWidth = 12
 End Property
+
 Public Property Get GetLabelSortSymbolPaddingRight() As Long
     GetLabelSortSymbolPaddingRight = 6
 End Property
+
 Public Property Get getLabelSortSymbolFontName() As String
     getLabelSortSymbolFontName = sortSymbolFontName
 End Property
+
 Public Property Get getLabelSortSymbolFontSize() As Long
     getLabelSortSymbolFontSize = sortSymbolFontSize
 End Property
@@ -212,6 +238,7 @@ End Property
 Public Property Get getframeTopPadding() As Long
     getframeTopPadding = frameTopPadding
 End Property
+
 Public Property Get getframeBottomPadding() As Long
     getframeBottomPadding = frameBottomPadding
 End Property
@@ -219,78 +246,103 @@ End Property
 Public Property Get getFrameLeftPadding() As Long
     getFrameLeftPadding = frameLeftPadding
 End Property
+
 Public Property Get getFrameRightPadding() As Long
     getFrameRightPadding = frameRightPadding
 End Property
+
 Public Property Get getFrameHeightMinimum() As Long
     getFrameHeightMinimum = frameHeightMinimum
 End Property
+
 Public Property Get getFrameWidthMinimum() As Long
     getFrameWidthMinimum = getsearchBoxLabelWidth() + getsearchBoxLabelWidth() + getSearchBoxPaddingRight()
 End Property
+
 Public Property Get getDataRowHeight() As Long
     getDataRowHeight = getDataLabelHeight() + (dataRowPaddingTop + dataRowPaddingBottom)
 End Property
+
 Public Property Get getLabelWidthDefault() As Long
     getLabelWidthDefault = labelWidthDefault
 End Property
+
 Public Property Get getRowFramePaddingLeft() As Long
     getRowFramePaddingLeft = rowFramePaddingLeft
 End Property
+
 Public Property Get getRowFramePaddingRight() As Long
     getRowFramePaddingRight = rowFramePaddingRight
 End Property
+
 Public Property Get getPaginationLabelFontColor() As Long
     getPaginationLabelFontColor = vbBlue
 End Property
+
 Public Property Get getPaginationLabelFontColorGrayed() As Long
     getPaginationLabelFontColorGrayed = rgbGrey
 End Property
+
 Public Property Get getPaginationLabelFontName() As String
     getPaginationLabelFontName = paginationLabelFontSize
 End Property
+
 Public Property Get getPaginationLabelFontSize() As Long
     getPaginationLabelFontSize = paginationLabelFontSize
 End Property
+
 Public Property Get getPaginationLabelFontUnderline() As Boolean
     getPaginationLabelFontUnderline = True ' xlUnderlineStyleSingle
 End Property
+
 Public Property Get getPaginationLabelPadding() As Long
     getPaginationLabelPadding = paginationLabelPadding
 End Property
+
 Public Property Get getPaginationLabelHeight() As Long
     getPaginationLabelHeight = paginationLabelHeight
 End Property
+
 Public Property Get getPaginationLabelTextAlign() As fmTextAlign
     getPaginationLabelTextAlign = fmTextAlignCenter
 End Property
+
 Public Property Get getPaginationLabelWidth() As Long
     getPaginationLabelWidth = paginationLabelWidth
 End Property
+
 Public Property Get getPaginationPaddingRight() As Long
     getPaginationPaddingRight = paginationPaddingRight
 End Property
+
 Public Property Get getPaginationButtonLimit() As Long
     getPaginationButtonLimit = paginationButtonLimit
 End Property
+
 Public Property Get getScrollHeightPadding() As Long
     getScrollHeightPadding = scrollHeightPadding
 End Property
+
 Public Property Get getSearchBoxHeight() As Long
     getSearchBoxHeight = searchBoxHeight
 End Property
+
 Public Property Get getSearchBoxWidth() As Long
     getSearchBoxWidth = searchBoxWidth
 End Property
+
 Public Property Get getSearchBoxPaddingRight() As Long
     getSearchBoxPaddingRight = searchBoxPaddingRight
 End Property
+
 Public Property Get getSearchBoxPaddingBottom() As Long
     getSearchBoxPaddingBottom = searchBoxPaddingBottom
 End Property
+
 Public Property Get getsearchBoxLabelWidth() As Long
     getsearchBoxLabelWidth = searchBoxLabelWidth
 End Property
+
 Public Property Get getSearchTurnedOn() As Long
     getSearchTurnedOn = searchTurnedOn
 End Property

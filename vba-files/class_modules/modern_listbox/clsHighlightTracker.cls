@@ -9,31 +9,21 @@ Attribute VB_PredeclaredId = False
 Attribute VB_Exposed = False
 Option Explicit
 
-' ExcelMacroMastery.com
-' Author: Paul Kelly
-' YouTube Video: https://youtu.be/QYW1SlKfKdM
-' Description: Tracks the rows which are currently selected
-
 Private Const NO_ROW_SET As Long = -1
-Private m_SelectedItems As Object
-' Private m_SelectedItemsDictionary As Dictionary
-' Private m_SelectedItemsDictionaryKeys As Object
-' Private m_SelectedItemsDictionaryKeysCount As Long
+Private m_SelectedItems As New Scripting.Dictionary
 
-Public Property Get SelectedRowNumbers() As Object
+Public Property Get SelectedRowNumbers() As Scripting.Dictionary
     Set SelectedRowNumbers = CreateRowNumberDictionary
     Debug.Assert Not SelectedRowNumbers Is Nothing
 End Property
 
 ' Returns the first selected row
 Public Property Get SelectedRow() As Long
-    Set m_selecteditems = CreateObject("Scripting.Dictionary")
     SelectedRow = m_SelectedItems.Keys(0)
     Debug.Assert SelectedRow > 0
 End Property
 
 Public Property Get SelectedRowCount() As Long
-    Set m_selecteditems = CreateObject("Scripting.Dictionary")
     SelectedRowCount = m_SelectedItems.Count
 End Property
 
@@ -51,7 +41,6 @@ End Property
 
 Public Property Get SelectedVisibleRowCount() As Long
     Dim key As Variant
-    Set m_selecteditems = CreateObject("Scripting.Dictionary")
     For Each key In m_SelectedItems.Keys
         If m_SelectedItems(key) <> NO_ROW_SET Then
             SelectedVisibleRowCount = SelectedVisibleRowCount + 1
@@ -60,12 +49,9 @@ Public Property Get SelectedVisibleRowCount() As Long
 End Property
 
 Public Sub ClearAll()
-    Set m_selecteditems = CreateObject("Scripting.Dictionary")
     m_SelectedItems.RemoveAll
 End Sub
-
 Public Sub SelectAll(data As Variant, recordCount As Long)
-    Set m_selecteditems = CreateObject("Scripting.Dictionary")
     m_SelectedItems.RemoveAll
     Dim i As Long, rowID As Long
     For i = 1 To recordCount
@@ -75,25 +61,22 @@ Public Sub SelectAll(data As Variant, recordCount As Long)
 End Sub
 
 Public Sub SortSelectedItems(sortOrder As XlSortOrder)
-    Set m_selecteditems = CreateObject("Scripting.Dictionary")
     If m_SelectedItems.Count > 1 Then
         Set m_SelectedItems = SortDictionaryByValue(m_SelectedItems, sortOrder)
     End If
 End Sub
 
 Public Function IsRowHighlighted(rowID As Long) As Boolean
-    Set m_selecteditems = CreateObject("Scripting.Dictionary")
     IsRowHighlighted = m_SelectedItems.Exists(rowID)
 End Function
 
 Public Sub SelectRow(record As recordDetails, multiSelect As fmMultiSelect)
-    
-    Set m_selecteditems = CreateObject("Scripting.Dictionary")
     If multiSelect = fmMultiSelectSingle Then
         Call selectRowSingle(record)
     Else
         Call selectRowMulti(record)
     End If
+
 End Sub
 
 ' Called to select/deselect a row . This is when the method SetSelected is called by the UserForm code
@@ -107,11 +90,9 @@ End Sub
 
 ' Used after sort or filter operations to update the new row positions for the records
 Public Sub ResetRecordIDs(data As Variant)
-    ' Dim existingIDs As New Dictionary
-    Dim existingIDs As Object
-    Set existingIDs = CreateObject("Scripting.Dictionary")
-    Set m_selecteditems = CreateObject("Scripting.Dictionary")
-
+    
+    Dim existingIDs As New Scripting.Dictionary
+    
     Dim row As Long, rowID As Long
     For row = 1 To UBound(data, 1)
         rowID = data(row, 1)
@@ -133,24 +114,20 @@ Public Sub ResetRecordIDs(data As Variant)
 End Sub
 
 ' Private subs
-Private Function CreateRowNumberDictionary() As Object
-    Dim rowNumbers As Object
+Private Function CreateRowNumberDictionary() As Scripting.Dictionary
+    Dim rowNumbers As New Scripting.Dictionary
     
-    Set rowNumbers      = CreateObject("Scripting.Dictionary")
-    Set m_selecteditems = CreateObject("Scripting.Dictionary")
-
     Dim key As Variant
     For Each key In m_SelectedItems.Keys
         If m_SelectedItems(key) <> NO_ROW_SET Then
             rowNumbers.Add m_SelectedItems(key), key
         End If
     Next key
+
     Set CreateRowNumberDictionary = rowNumbers
 End Function
 
 Private Sub selectRowSingle(record As recordDetails)
-    ' MsgBox "record.ID=" & record.ID,,"selectRowSingle" 
-
     If m_SelectedItems.Exists(record.ID) = True Then
         Call m_SelectedItems.Remove(record.ID)
     Else
@@ -161,15 +138,14 @@ End Sub
 
 Private Sub selectRowMulti(record As recordDetails)
     If m_SelectedItems.Exists(record.ID) = True Then
-        m_SelectedItems.Remove record.ID
+        Call m_SelectedItems.Remove(record.ID)
     Else
-        ' MsgBox "record.ID=" & record.ID & " , check exist=" &  m_SelectedItems.Exists(record.ID) & ", record.realRowPosition=" & record.realRowPosition
-        m_SelectedItems.Add record.ID, record.realRowPosition
+        Call m_SelectedItems.Add(record.ID, record.realRowPosition)
     End If
 End Sub
 
+
 Private Sub setRowSingle(record As recordDetails, turnOn As Boolean)
-    Set m_selecteditems = CreateObject("Scripting.Dictionary")
     If turnOn = True And m_SelectedItems.Exists(record.ID) = False Then
         ' Only turn on if not selected already
         Call ClearAll
@@ -191,6 +167,3 @@ Private Sub setRowMulti(record As recordDetails, turnOn As Boolean)
         Call m_SelectedItems.Remove(record.ID)
     End If
 End Sub
-
-
-

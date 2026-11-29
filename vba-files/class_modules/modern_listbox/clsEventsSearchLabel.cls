@@ -9,9 +9,6 @@ Attribute VB_PredeclaredId = False
 Attribute VB_Exposed = False
 Option Explicit
 
-' ExcelMacroMastery.com
-' Author: Paul Kelly
-' YouTube Video: https://youtu.be/QYW1SlKfKdM
 ' Description: Event for the search label. This is to simply clear the hover from the listbox row when the
 ' mouse is over the search label
 

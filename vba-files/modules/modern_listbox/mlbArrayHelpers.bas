@@ -1,11 +1,8 @@
 Attribute VB_Name = "mlbArrayHelpers"
 Option Explicit
 
-' ExcelMacroMastery.com
-' Author: Paul Kelly
-' YouTube Video: https://youtu.be/QYW1SlKfKdM
-
 ' ARRAY HELPER FUNCTIONS
+
 Public Function IsArrayAllocated(ByRef arr As Variant) As Boolean
     On Error Resume Next
     IsArrayAllocated = IsArray(arr) And (Not IsError(LBound(arr, 1))) And LBound(arr, 1) <= UBound(arr, 1)
@@ -59,7 +56,7 @@ Public Sub arrayCopy(ByRef destinationArray As Variant _
     For i = LBound(sourceArray, 1) To rowCount
         For j = LBound(sourceArray, 2) To UBound(sourceArray, 2)
             destinationArray(i, j) = sourceArray(i, j)
-            debug.print "arrayCopy=> row: " & i & ", column: " & j & " = " & sourceArray(i, j)
+            ' debug.print "arrayCopy=> row: " & i & ", column: " & j & " = " & sourceArray(i, j)
         Next j
     Next i
 End Sub
@@ -96,7 +93,7 @@ Public Function arrayRowToString(arr As Variant, row As Long) As String
     Dim i As Long
     For i = LBound(arr, 2) To UBound(arr, 2)
         arrayRowToString = arrayRowToString & arr(row, i) & " "
-        debug.Print "arrayRowToString=> row:" & row & ", Column: " & i & " = " & arr(row, i)
+        ' debug.Print "arrayRowToString=> row:" & row & ", Column: " & i & " = " & arr(row, i)
     Next i
 End Function
 

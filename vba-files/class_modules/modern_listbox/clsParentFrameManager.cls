@@ -46,9 +46,9 @@ Public Sub InitializeFrame(settings As clsListBoxSettings, listbox As clsModernL
         .caption = ""
         .backcolor = settings.listboxBackgroundColor()
         .SpecialEffect = fmSpecialEffectFlat
-#If ShowLabels = 1 Then
-        .SpecialEffect = fmSpecialEffectEtched ' set to see frame
-#End If
+        #If ShowLabels = 1 Then
+            .SpecialEffect = fmSpecialEffectEtched ' set to see frame
+        #End If
         .Visible = listbox.Visible
         Set m_frameMain = New clsEventsFrameMain
         Set m_frameMain.myFrame = m_parentFrameOriginal

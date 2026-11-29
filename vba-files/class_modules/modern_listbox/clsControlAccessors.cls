@@ -9,10 +9,8 @@ Attribute VB_PredeclaredId = False
 Attribute VB_Exposed = False
 Option Explicit
 
-' ExcelMacroMastery.com
-' Author: Paul Kelly
-' YouTube Video: https://youtu.be/QYW1SlKfKdM
 ' Description: Helper procedures for accessing the different controls
+
 Private m_controlNameHelpers As New clsControlNameHelpers
 Private m_parentFrame As clsParentFrameManager
 
@@ -92,6 +90,7 @@ End Function
 Public Function GetSearchLabel(ID As Long) As MSForms.Label
     Set GetSearchLabel = m_parentFrame.parentFrame.Parent.Controls(m_controlNameHelpers.BuildSearchLabelName(ID))
 End Function
+
 Public Function GetPaginationArrowLabel(ID As Long, arrowNumber As Long) As MSForms.Label
     Set GetPaginationArrowLabel = m_parentFrame.parentFrame.Parent.Controls(m_controlNameHelpers.BuildPaginationArrowLabelName(ID, arrowNumber))
 End Function

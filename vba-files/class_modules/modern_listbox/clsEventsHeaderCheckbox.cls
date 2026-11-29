@@ -9,16 +9,12 @@ Attribute VB_PredeclaredId = False
 Attribute VB_Exposed = False
 Option Explicit
 
-' ExcelMacroMastery.com
-' Author: Paul Kelly
-' YouTube Video: https://youtu.be/QYW1SlKfKdM
 ' Description: Events for the Header checkboxes
 
 Private m_modernListbox As clsModernListbox
 Private m_brandModernListbox As clsModernListbox
 Public WithEvents mylabel As MSForms.Label
 Public WithEvents myBrandLabel As MSForms.Label
-
 
 Public Property Set parentListBox(ByVal argModernListBox As clsModernListbox)
     Set m_modernListbox = argModernListBox

@@ -1,8 +1,8 @@
 {
     "app_name": "XVBA",
-    "description": "",
-    "author": "",
-    "email": "",
+    "description": "Mini Inventory, Purchase, Sales, Accounting System",
+    "author": "BOU PANHA",
+    "email": "boupanha.edu@gmail.com",
     "create_ate": "Sat Sep 07 2024 16:39:22 GMT+0700 (Indochina Time)",
     "excel_file": "index.xlsm",
     "vba_folder": "vba-files",

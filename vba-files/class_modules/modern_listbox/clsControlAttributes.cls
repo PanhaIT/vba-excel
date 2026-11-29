@@ -51,10 +51,10 @@ Public Function GetCheckboxLabelAttributes(checkFrame As MSForms.frame, row As L
     
     With GetCheckboxLabelAttributes
         .name = m_controlNameHelpers.BuildCheckboxLabelName(row)
-        .fontName = "Wingdings 2" 'myicons
+        .fontName = "myicons" 'myicons, Wingdings 2
         .FontBold = True
         .fontSize = m_settings.dataFontSize() + 4
-        .forecolor = rgb(127, 181, 216)
+        .forecolor = rgb(96, 131, 180)
         .caption = "" 'ChrW(&HE03B)
         .Height = checkFrame.Height
         .tag = checkFrame.tag
@@ -68,10 +68,10 @@ Public Function GetCheckboxLabelHeaderAttributes(checkFrame As MSForms.frame) As
     With GetCheckboxLabelHeaderAttributes
         .name = m_controlNameHelpers.BuildCheckboxLabelNameHeader
         '.fontName = "Wingdings 2"
-        .fontName = "Wingdings 2" 'myicons
+        .fontName = "myicons" 'myicons , Wingdings 2
         .FontBold = True
         .fontSize = 16
-        .forecolor = rgb(127, 181, 216)
+        .forecolor = rgb(96, 131, 180)
         .caption = "" 'ChrW(&HE03B)
         .Height = checkFrame.Height
         .tag = checkFrame.tag
@@ -106,9 +106,7 @@ Public Function GetLabelDataAttributesVariable(ByRef attributes As labelAttribut
     With attributes
         ' Variable
         .backcolor = m_settings.getRowBackgroundColor
-
         .left = GetControlPositionCalcs().GetColumnLeft(column, columnDimensions, multiSelect)
-        
         .name = m_controlNameHelpers.BuildRowLabelName(row, column)
         .tag = row
         .width = GetControlPositionCalcs().GetColumnWidth(column, columnDimensions)
@@ -125,7 +123,6 @@ Public Function GetLabelHeaderAttributes(column As Long, columnDimensions() As C
         .name = m_controlNameHelpers.BuildHeaderLabelName(column)
         .tag = 0
         .width = GetControlPositionCalcs().GetColumnWidth(column, columnDimensions)
-        
         ' fixed
         .forecolor = m_settings.columnHeaderFontColor()
         .fontName = m_settings.columnHeaderFontName()
@@ -166,8 +163,6 @@ Public Function GetLabelPaginationNumberAttributes(ID As Long, number As Long) A
         .left = GetControlPositionCalcs().GetPaginationLabelNumberLeft(number)
         .name = m_controlNameHelpers.BuildPaginationNumberLabelName(ID, number)
         '.tag = number
-        
-        
         ' fixed
         .forecolor = m_settings.getPaginationLabelFontColor()
         .fontName = m_settings.getPaginationLabelFontName()
@@ -175,7 +170,6 @@ Public Function GetLabelPaginationNumberAttributes(ID As Long, number As Long) A
         .fontSize = m_settings.getPaginationLabelFontSize()
         .Height = m_settings.getPaginationLabelHeight()
         .textAlign = m_settings.getPaginationLabelTextAlign()
-        
         '.top = GetControlPositionCalcs().GetPaginationTop(GetFrameDimensions().top, GetFrameDimensions().height)
         .top = GetControlPositionCalcs().GetPaginationTop()
         .width = m_settings.getPaginationLabelWidth()
@@ -194,7 +188,6 @@ Public Function GetLabelPaginationArrowAttributes(ID As Long, number As Long) As
         .left = GetControlPositionCalcs().GetPaginationLabelArrowLeft(number)
         .name = m_controlNameHelpers.BuildPaginationArrowLabelName(ID, number)
         .tag = IIf(number = 1, "right", "left")
-        
         ' fixed
         .forecolor = m_settings.getPaginationLabelFontColor()
         .fontName = m_settings.getPaginationLabelFontName()
@@ -220,10 +213,9 @@ Public Function GetFrameHeaderAttributes(column As Long _
         .SpecialEffect = fmSpecialEffectFlat
         .top = 0
         .width = GetControlPositionCalcs().GetColumnWidth(column, columnDimensions)
-
-#If ShowLabels = 1 Then
-    .SpecialEffect = fmSpecialEffectEtched ' set to see frame
-#End If
+    #If ShowLabels = 1 Then
+        .SpecialEffect = fmSpecialEffectEtched ' set to see frame
+    #End If
     End With
 End Function
 

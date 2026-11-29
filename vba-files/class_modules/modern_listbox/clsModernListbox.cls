@@ -9,18 +9,12 @@ Attribute VB_PredeclaredId = False
 Attribute VB_Exposed = True
 Option Explicit
 
-' ExcelMacroMastery.com
-' Version 2.0 Updated 15-05-2025
-' Guide to the Modern Listbox: https://excelmacromastery.com/modern-vba-listbox/
-'
-' Author: Paul Kelly
-' YouTube Video: https://youtu.be/QYW1SlKfKdM
 ' Description: The main class of the Listbox. Everything that happens is managed through here
 
 ' Set Column Widths
 ' 1. If column settings not supplied then use SetColumnDimensionsDefaults
 ' 2A. If column settings supplied then use SetColumnDimensions
-' 2B.       If settings not supplied for all columns use default for rest
+' 2B. If settings not supplied for all columns use default for rest
 
 Private Const NOT_SET As Long = -1
 
@@ -192,15 +186,12 @@ End Property
 'End Property
 
 Public Property Set parentFrame(ByVal myParentFrame As MSForms.frame)
-    
-    
     myParentFrame.Visible = False
     Set m_parentFrameManager.ParentFrameOriginal = myParentFrame
     
     Call m_parentFrameManager.InitializeFrame(m_settings, Me)
     Call AssignFrame
     Call InitializePageNumber
-
 End Property
 
 Public Property Let recordsPerPage(ByRef newRecordsPerPage As Long)
@@ -813,7 +804,7 @@ Private Function GetPaginationButtonCount() As Long
 End Function
 
 Private Sub AddMultiSelectControlsHeader()
-
+    
     Dim checkboxLabel As MSForms.Label, checkboxFrame As MSForms.frame
     
     Set checkboxFrame = CreateCheckboxFrame(m_controlAccessors.GetHeaderFrame, GetCheckboxHeaderAttributes())
@@ -829,7 +820,7 @@ Private Sub AddMultiSelectControlsRow()
     
     Dim rowFrame As MSForms.frame
     Dim checkboxLabel As MSForms.Label, checkboxFrame As MSForms.frame
-
+    
     ReDim m_checkboxEvents(1 To m_recordsPerPage)
     Dim row As Long
      For row = 1 To m_recordsPerPage
@@ -1197,41 +1188,29 @@ End Sub
 
 
 Private Sub CreateSearchTextBox()
-
-
+    
     Dim searchBox As MSForms.TextBox
     Set searchBox _
         = m_parentFrameManager.parentFrame.Parent.Controls.Add("Forms.Textbox.1", m_nameHelper.BuildSearchTextboxName(m_ID), True)
     
     With searchBox
         .tag = -1
-
-        .BorderStyle = fmBorderStyleSingle
-        .SelectionMargin = False
-        .MultiLine = True
-        .BorderColor =  RGB(211, 211, 211)
-
         .left = m_calcs.GetSearchBoxLeft(m_parentFrameManager.parentFrame.left, m_parentFrameManager.parentFrame.width)
         .width = m_settings.getSearchBoxWidth()
         .Height = m_settings.getSearchBoxHeight()
         .top = m_calcs.GetSearchTop(m_parentFrameManager.parentFrame.top)
         .Font.Size = m_settings.searchBoxFontSize
         .Font.name = m_settings.searchBoxFontName
-   
+
+        'add new style => borderStyle, borderColor
+        .SpecialEffect = m_settings.searchBoxEffect
+        .borderStyle = m_settings.searchBoxborderStyle
+        .borderColor = m_settings.searchBoxborderColor
         Set m_searchTextboxEvents(1).myTextbox = searchBox
         Set m_searchTextboxEvents(1).parentListBox = Me
     End With
-
-    ' TxtColor forecolor:="#43545F", _
-    ' EnterColor:="#005ea2", _
-    ' TitleColor:="#ababab", _
-    ' AlertColor:="#f72111", _
-    ' SuccessColor:="#22ab2b"
-    ' tbox.clasBox Me, "Border"
-    ' cBtn.classButton Me
+    
 End Sub
-
-
 
 Private Sub CreateSearchBoxLabel()
     
@@ -1247,6 +1226,7 @@ Private Sub CreateSearchBoxLabel()
         .Font.Size = m_settings.searchBoxLabelFontSize
         .Font.name = m_settings.searchBoxLabelFontName
         .forecolor = rgbGray
+        
         Set m_searchLabelEvents(1).mylabel = searchboxLabel
         Set m_searchLabelEvents(1).parentListBox = Me
 #If ShowLabels = 1 Then
@@ -1276,7 +1256,6 @@ Private Function CreateImage(ByVal filename As String _
     End With
     
 End Function
-'
 
 Private Function CreateCheckboxFrame(parentFrame As MSForms.frame _
                                     , attributes As checkboxAttributes) As MSForms.frame
@@ -1288,10 +1267,10 @@ Private Function CreateCheckboxFrame(parentFrame As MSForms.frame _
         .top = attributes.top
         .width = attributes.width
         .caption = attributes.caption 'ChrW(&HE03B)
-        .SpecialEffect = fmButtonEffectSunken
-        .borderStyle = fmBorderStyleSingle
-        .borderColor = rgb(199, 196, 196)
         .tag = attributes.tag
+        .SpecialEffect = m_settings.checkBoxSpecialEffect 'fmButtonEffectSunken
+        .borderStyle = m_settings.checkBoxBorderStyle 'fmBorderStyleSingle
+        .borderColor = m_settings.checkBoxBorderColor ' rgb(199, 196, 196)
     End With
     Set CreateCheckboxFrame = currentCheckbox
     Debug.Assert Not CreateCheckboxFrame Is Nothing
@@ -1310,7 +1289,7 @@ Private Function CreateCheckboxLabel(parentFrame As MSForms.frame _
         .Height = attributes.Height
         .tag = attributes.tag
         .width = attributes.width
-        .forecolor = rgb(2, 78, 139)
+        .forecolor = attributes.forecolor 
     End With
     Set CreateCheckboxLabel = checkboxLabel
     Debug.Assert Not CreateCheckboxLabel Is Nothing
@@ -1898,4 +1877,3 @@ End Property
 Public Property Let searchBoxFontSize(ByVal argsearchBoxFontSize As Long)
      m_settings.searchBoxFontSize = argsearchBoxFontSize
 End Property
-

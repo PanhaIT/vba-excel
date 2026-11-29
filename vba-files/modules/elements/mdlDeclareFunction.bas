@@ -637,142 +637,142 @@ Public  Sub getItemInvoiceTest()
     OnEnd
 End Sub
 
-' AI code VBA excel sheet get auto select items when create invoice by passing argument total amount of invoice, multi product group,multi product brand,mu
-Function AutoSelectInvoiceItems(ByVal TargetAmount As Double, _
-                                ByVal ProductGroups As String, _
-                                ByVal ProductBrands As String, _
-                                ByVal Locations As String, _
-                                ByVal Warehouses As String, _
-                                ByVal Branch As String) As Variant
+' ' AI code VBA excel sheet get auto select items when create invoice by passing argument total amount of invoice, multi product group,multi product brand,mu
+' Function AutoSelectInvoiceItems(ByVal TargetAmount As Double, _
+'                                 ByVal ProductGroups As String, _
+'                                 ByVal ProductBrands As String, _
+'                                 ByVal Locations As String, _
+'                                 ByVal Warehouses As String, _
+'                                 ByVal Branch As String) As Variant
     
-    Dim wsInv As Worksheet
-    Dim lastRow As Long, i As Long
-    Dim currentAmount As Double
-    Dim itemPrice As Double, itemQty As Double, lineTotal As Double
+'     Dim wsInv As Worksheet
+'     Dim lastRow As Long, i As Long
+'     Dim currentAmount As Double
+'     Dim itemPrice As Double, itemQty As Double, lineTotal As Double
     
-    ' Output array to hold selected item details
-    ' Adjust size or columns based on what you need to return
-    Dim selectedItems() As Variant
-    Dim itemCount As Long
-    itemCount = 0
-    currentAmount = 0#
+'     ' Output array to hold selected item details
+'     ' Adjust size or columns based on what you need to return
+'     Dim selectedItems() As Variant
+'     Dim itemCount As Long
+'     itemCount = 0
+'     currentAmount = 0#
     
-    ' 1. Set your source ProductList sheet
-    On Error Resume Next
-    Set wsInv = ThisWorkbook.Sheets("ProductList")
-    On Error GoTo 0
+'     ' 1. Set your source ProductList sheet
+'     On Error Resume Next
+'     Set wsInv = ThisWorkbook.Sheets("ProductList")
+'     On Error GoTo 0
     
-    If wsInv Is Nothing Then
-        MsgBox "Error: 'ProductList' sheet not found!", vbCritical
-        Exit Function
-    End If
+'     If wsInv Is Nothing Then
+'         MsgBox "Error: 'ProductList' sheet not found!", vbCritical
+'         Exit Function
+'     End If
 
-    lastRow = wsInv.Cells(wsInv.Rows.Count, "A").End(xlUp).Row
+'     lastRow = wsInv.Cells(wsInv.Rows.Count, "A").End(xlUp).Row
 
-    ' 2. Loop through ProductList items (Assuming headers are in row 1, data starts row 2)
-    ' Adjust column letters (e.g., "A", "B", "C") to match your exact ProductList sheet layout
-    For i = 2 To lastRow
+'     ' 2. Loop through ProductList items (Assuming headers are in row 1, data starts row 2)
+'     ' Adjust column letters (e.g., "A", "B", "C") to match your exact ProductList sheet layout
+'     For i = 2 To lastRow
 
-        ' Check if we have already reached or exceeded the required invoice amount
-        If currentAmount >= TargetAmount Then Exit For
+'         ' Check if we have already reached or exceeded the required invoice amount
+'         If currentAmount >= TargetAmount Then Exit For
 
-        ' Extract criteria values from the current row
-        Dim rowGroup As String: rowGroup = wsInv.Cells(i, "A").Value      ' Column A: Product Group
-        Dim rowBrand As String: rowBrand = wsInv.Cells(i, "B").Value      ' Column B: Brand
-        Dim rowLoc As String: rowLoc = wsInv.Cells(i, "C").Value          ' Column C: Location
-        Dim rowWh As String: rowWh = wsInv.Cells(i, "D").Value            ' Column D: Warehouse
-        Dim rowBranch As String: rowBranch = wsInv.Cells(i, "E").Value    ' Column E: Branch
+'         ' Extract criteria values from the current row
+'         Dim rowGroup As String: rowGroup = wsInv.Cells(i, "A").Value      ' Column A: Product Group
+'         Dim rowBrand As String: rowBrand = wsInv.Cells(i, "B").Value      ' Column B: Brand
+'         Dim rowLoc As String: rowLoc = wsInv.Cells(i, "C").Value          ' Column C: Location
+'         Dim rowWh As String: rowWh = wsInv.Cells(i, "D").Value            ' Column D: Warehouse
+'         Dim rowBranch As String: rowBranch = wsInv.Cells(i, "E").Value    ' Column E: Branch
 
-        ' 3. Apply Multi-Filter Checks (using InStr to handle comma-separated multi-selects)
-        If (ProductGroups = "" Or InStr(1, ProductGroups, rowGroup, vbTextCompare) > 0) And _
-           (ProductBrands = "" Or InStr(1, ProductBrands, rowBrand, vbTextCompare) > 0) And _
-           (Locations = "" Or InStr(1, Locations, rowLoc, vbTextCompare) > 0) And _
-           (Warehouses = "" Or InStr(1, Warehouses, rowWh, vbTextCompare) > 0) And _
-           (Branch = "" Or LCase(rowBranch) = LCase(Branch)) Then
+'         ' 3. Apply Multi-Filter Checks (using InStr to handle comma-separated multi-selects)
+'         If (ProductGroups = "" Or InStr(1, ProductGroups, rowGroup, vbTextCompare) > 0) And _
+'            (ProductBrands = "" Or InStr(1, ProductBrands, rowBrand, vbTextCompare) > 0) And _
+'            (Locations = "" Or InStr(1, Locations, rowLoc, vbTextCompare) > 0) And _
+'            (Warehouses = "" Or InStr(1, Warehouses, rowWh, vbTextCompare) > 0) And _
+'            (Branch = "" Or LCase(rowBranch) = LCase(Branch)) Then
 
-            ' Extract item financial/quantity data
-            Dim itemID As String: itemID = wsInv.Cells(i, "F").Value      ' Column F: Item ID/SKU
-            itemQty = wsInv.Cells(i, "G").Value                           ' Column G: Available Qty
-            itemPrice = wsInv.Cells(i, "H").Value                         ' Column H: Unit Price
+'             ' Extract item financial/quantity data
+'             Dim itemID As String: itemID = wsInv.Cells(i, "F").Value      ' Column F: Item ID/SKU
+'             itemQty = wsInv.Cells(i, "G").Value                           ' Column G: Available Qty
+'             itemPrice = wsInv.Cells(i, "H").Value                         ' Column H: Unit Price
             
-            If itemQty > 0 And itemPrice > 0 Then
-                lineTotal = itemQty * itemPrice
+'             If itemQty > 0 And itemPrice > 0 Then
+'                 lineTotal = itemQty * itemPrice
                 
-                ' Check if adding the whole lot exceeds the target amount
-                If (currentAmount + lineTotal) > TargetAmount Then
-                    ' Calculate exactly how many pieces are needed to hit the target
-                    Dim neededAmount As Double
-                    neededAmount = TargetAmount - currentAmount
+'                 ' Check if adding the whole lot exceeds the target amount
+'                 If (currentAmount + lineTotal) > TargetAmount Then
+'                     ' Calculate exactly how many pieces are needed to hit the target
+'                     Dim neededAmount As Double
+'                     neededAmount = TargetAmount - currentAmount
                     
-                    Dim neededQty As Double
-                    neededQty = Application.WorksheetFunction.RoundUp(neededAmount / itemPrice, 0)
+'                     Dim neededQty As Double
+'                     neededQty = Application.WorksheetFunction.RoundUp(neededAmount / itemPrice, 0)
                     
-                    ' If available stock covers the needed partial quantity
-                    If neededQty <= itemQty Then
-                        itemQty = neededQty
-                        lineTotal = itemQty * itemPrice
-                    End If
-                End If
+'                     ' If available stock covers the needed partial quantity
+'                     If neededQty <= itemQty Then
+'                         itemQty = neededQty
+'                         lineTotal = itemQty * itemPrice
+'                     End If
+'                 End If
                 
-                ' Update total invoice accumulator
-                currentAmount = currentAmount + lineTotal
-                itemCount = itemCount + 1
+'                 ' Update total invoice accumulator
+'                 currentAmount = currentAmount + lineTotal
+'                 itemCount = itemCount + 1
                 
-                ' Resize array and store the selected item data
-                ReDim Preserve selectedItems(1 To 4, 1 To itemCount)
-                selectedItems(1, itemCount) = itemID      ' SKU
-                selectedItems(2, itemCount) = itemQty     ' Quantity to pull
-                selectedItems(3, itemCount) = itemPrice   ' Price
-                selectedItems(4, itemCount) = lineTotal   ' Total for line
-            End If
+'                 ' Resize array and store the selected item data
+'                 ReDim Preserve selectedItems(1 To 4, 1 To itemCount)
+'                 selectedItems(1, itemCount) = itemID      ' SKU
+'                 selectedItems(2, itemCount) = itemQty     ' Quantity to pull
+'                 selectedItems(3, itemCount) = itemPrice   ' Price
+'                 selectedItems(4, itemCount) = lineTotal   ' Total for line
+'             End If
             
-        End If
-    Next i
+'         End If
+'     Next i
     
-    ' Return the populated array back to the calling sub
-    If itemCount > 0 Then
-        AutoSelectInvoiceItems = selectedItems
-    Else
-        AutoSelectInvoiceItems = Empty
-    End If
-End Function
+'     ' Return the populated array back to the calling sub
+'     If itemCount > 0 Then
+'         AutoSelectInvoiceItems = selectedItems
+'     Else
+'         AutoSelectInvoiceItems = Empty
+'     End If
+' End Function
 
-Sub addItemsInvoice()
-    Dim invoiceData As Variant
-    Dim wsInvoice As Worksheet
-    Dim targetAmt As Double
-    Dim i As Long
+' Sub addItemsInvoice()
+'     Dim invoiceData As Variant
+'     Dim wsInvoice As Worksheet
+'     Dim targetAmt As Double
+'     Dim i As Long
     
-    Set wsInvoice = ThisWorkbook.Sheets("Invoice")
-    targetAmt = 5000.00 ' Your target invoice total amount
+'     Set wsInvoice = ThisWorkbook.Sheets("Invoice")
+'     targetAmt = 5000.00 ' Your target invoice total amount
     
-    ' Pass comma-separated strings for multi-select arguments
-    invoiceData = AutoSelectInvoiceItems(targetAmt, _
-                                         "Electronics,Appliances", _
-                                         "Sony,Samsung", _
-                                         "North,East", _
-                                         "WH-01,WH-02", _
-                                         "Main Branch")
+'     ' Pass comma-separated strings for multi-select arguments
+'     invoiceData = AutoSelectInvoiceItems(targetAmt, _
+'                                          "Electronics,Appliances", _
+'                                          "Sony,Samsung", _
+'                                          "North,East", _
+'                                          "WH-01,WH-02", _
+'                                          "Main Branch")
                                          
-    ' Check if items were found
-    If IsEmpty(invoiceData) Then
-        MsgBox "No items matched the criteria or stock is empty.", vbExclamation
-        Exit Sub
-    End If
+'     ' Check if items were found
+'     If IsEmpty(invoiceData) Then
+'         MsgBox "No items matched the criteria or stock is empty.", vbExclamation
+'         Exit Sub
+'     End If
     
-    ' Clear old invoice lines (assuming rows 5 onwards are item rows)
-    wsInvoice.Rows("5:100").ClearContents
+'     ' Clear old invoice lines (assuming rows 5 onwards are item rows)
+'     wsInvoice.Rows("5:100").ClearContents
     
-    ' Write the array data down onto the invoice template
-    For i = 1 To UBound(invoiceData, 2)
-        wsInvoice.Cells(4 + i, "A").Value = invoiceData(1, i) ' Item ID
-        wsInvoice.Cells(4 + i, "B").Value = invoiceData(2, i) ' Qty Allocated
-        wsInvoice.Cells(4 + i, "C").Value = invoiceData(3, i) ' Price
-        wsInvoice.Cells(4 + i, "D").Value = invoiceData(4, i) ' Total
-    Next i
+'     ' Write the array data down onto the invoice template
+'     For i = 1 To UBound(invoiceData, 2)
+'         wsInvoice.Cells(4 + i, "A").Value = invoiceData(1, i) ' Item ID
+'         wsInvoice.Cells(4 + i, "B").Value = invoiceData(2, i) ' Qty Allocated
+'         wsInvoice.Cells(4 + i, "C").Value = invoiceData(3, i) ' Price
+'         wsInvoice.Cells(4 + i, "D").Value = invoiceData(4, i) ' Total
+'     Next i
     
-    MsgBox "Invoice populated successfully!", vbInformation
-End Sub
+'     MsgBox "Invoice populated successfully!", vbInformation
+' End Sub
 
 ' Public Sub CreateInvoiceByCriteria(ByVal TargetAmount As Double, _
 '                             ByVal ProdGroup As String, _

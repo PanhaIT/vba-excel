@@ -1,10 +1,6 @@
 Attribute VB_Name = "ClassFactories"
 Option Explicit
 
-' ExcelMacroMastery.com
-' Author: Paul Kelly
-' YouTube Video: https://youtu.be/QYW1SlKfKdM
-
 Public Function CreateControlPositionCalcs(parentFrame As clsParentFrameManager _
                                         , settings As clsListBoxSettings) As clsControlPositionCalcs
 

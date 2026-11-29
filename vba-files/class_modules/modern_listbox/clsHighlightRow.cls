@@ -9,9 +9,6 @@ Attribute VB_PredeclaredId = False
 Attribute VB_Exposed = False
 Option Explicit
 
-' ExcelMacroMastery.com
-' Author: Paul Kelly
-' YouTube Video: https://youtu.be/QYW1SlKfKdM
 ' Description: Highlights the row
 
 'Private m_parentFrame As MSForms.frame
@@ -38,12 +35,11 @@ Public Property Set settings(argSettings As clsListBoxSettings)
     Set m_settings = argSettings
 End Property
 
-Public Sub ApplyHighlight(visibleRecords As visibleRecordRange, rowNumbers As Object) 'Dictionary
+Public Sub ApplyHighlight(visibleRecords As visibleRecordRange, rowNumbers As Scripting.Dictionary)
     Debug.Assert Not rowNumbers Is Nothing
-    Set rowNumbers  = CreateObject("Scripting.Dictionary")
-
     Dim row As Long: row = 1
     Dim i As Long
+
     For i = visibleRecords.Start To visibleRecords.end
         If rowNumbers.Exists(i) Then
             Call SetCheck(row, checkOn:=True)
@@ -55,14 +51,13 @@ Public Sub ApplyHighlight(visibleRecords As visibleRecordRange, rowNumbers As Ob
         row = row + 1
     Next i
 End Sub
-'
+
 Public Sub SetCheckHeader(ByVal checkOn As Boolean)
-    m_controlAccessors.GetCheckLabelHeader().caption = IIf(checkOn = True, ChrW(80), "") ' myicon checkbox => ChrW(&HE041)
+    m_controlAccessors.GetCheckLabelHeader().caption = IIf(checkOn = True,ChrW(&HE03B), "") ' myicon checkbox => ChrW(&HE041), ChrW(80)
 End Sub
 
 Private Sub SetCheck(ByVal row As Long, ByVal checkOn As Boolean)
-    Debug.Assert row > 0
-    m_controlAccessors.GetCheckLabel(row).caption = IIf(checkOn = True, ChrW(80), "") ' myicon checkbox => ChrW(&HE041)
+    m_controlAccessors.GetCheckLabel(row).caption = IIf(checkOn = True, ChrW(&HE03B), "") ' myicon checkbox => ChrW(&HE041) , ChrW(80)
 End Sub
 
 Private Sub SetRowHighlight(ByVal row As Long, turnOn As Boolean)
