@@ -637,6 +637,20 @@ Public  Sub getItemInvoiceTest()
     OnEnd
 End Sub
 
+Public Function GetColNumByHeader(headerName As String, Optional ws As Worksheet) As Long
+    Dim foundCell As Range
+    
+    If ws Is Nothing Then Set ws = ActiveSheet
+    
+    Set foundCell = ws.Rows(1).Find(What:=headerName, LookIn:=xlValues, LookAt:=xlWhole)
+    
+    If Not foundCell Is Nothing Then
+        GetColNumByHeader = foundCell.Column
+    Else
+        GetColNumByHeader = 0 ' Returns 0 if header is not found
+    End If
+End Function
+
 ' ' AI code VBA excel sheet get auto select items when create invoice by passing argument total amount of invoice, multi product group,multi product brand,mu
 ' Function AutoSelectInvoiceItems(ByVal TargetAmount As Double, _
 '                                 ByVal ProductGroups As String, _
