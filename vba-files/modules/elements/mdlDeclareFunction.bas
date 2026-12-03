@@ -507,7 +507,7 @@ Public Function getStockAvariableByUom(productId As Integer, smallQtyAvariable A
                     If (integerQty = 0) Then getStockAvariableByUom = decimalQty & middleUomName Else getStockAvariableByUom = integerQty & mainUomName & " & " & decimalQty & middleUomName
                 Else
                     If (decimalQty < 0) Then  qtyNegativeAndPositive = Int(decimalQty * -1) * -1 Else qtyNegativeAndPositive = Int(decimalQty)
-                    smallestQty = (decimalQty-qtyNegativeAndPositive)*smallValUom/middleValUom
+                    smallestQty = Application.WorksheetFunction.Round((decimalQty-qtyNegativeAndPositive)*smallValUom/middleValUom,0)
 
                     If (integerQty = 0) Then
                         If (qtyNegativeAndPositive = 0) Then getStockAvariableByUom  =  smallestQty & smallUomName Else getStockAvariableByUom = qtyNegativeAndPositive & middleUomName & " & " & smallestQty & smallUomName
@@ -522,7 +522,7 @@ Public Function getStockAvariableByUom(productId As Integer, smallQtyAvariable A
 End Function
 
 Public Function getSmallValUom(uomOption As String) As Integer
-      'workbook and worksheet
+    'workbook and worksheet
     Dim activeWorkbook As Workbook
 
     'uom
@@ -620,11 +620,11 @@ Public  Sub getItemInvoiceTest()
     Dim i As Long
     Dim a,incNo As Integer
 
-    Set activeWorkbook = Workbooks("index.xlsm")
-    Set wsInv = activeWorkbook.Sheets("ProductList")
+    Set activeWorkbook  = Workbooks("index.xlsm")
+    Set wsInv           = activeWorkbook.Sheets("ProductList")
     
-    lastRow = wsInv.Cells(Rows.Count, "C").End(xlUp).Row
-    Set item_row  = wsInv.Range("C8:AA" & lastRow) 'product_list ,"C8:AA" & lastRow
+    lastRow         = wsInv.Cells(Rows.Count, "C").End(xlUp).Row
+    Set item_row    = wsInv.Range("C8:AA" & lastRow) 'product_list ,"C8:AA" & lastRow
     incNo=1
     For a = 1 To item_row.rows.Count
         If (item_row.Cells(a,1) <> "") Then

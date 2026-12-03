@@ -35,16 +35,11 @@ Public  Sub addUomConversion()
 
     If (uomConCount > 1) Then
         If (smallValUom > 0 And middleValUom > 0) Then
-            If (smallValUom Mod middleValUom) <> 0 Then 
-                MsgBox "The middle Unit of Measure (UoM) must be divided by the small unit."
-                exit sub
-            End If
+            If (smallValUom Mod middleValUom) <> 0 Then MsgBox "The middle Unit of Measure (UoM) must be divided by the small unit." exit sub
         End If
-        If (middleValUom = "" Or middleValUom <=0) Then
-            MsgBox "Middle uom value must be bigger than zero and divided by the small uom value"
-            exit sub
-        End If
+        If (middleValUom = "" Or middleValUom <=0) Then MsgBox "Middle uom value must be bigger than zero and divided by the small uom value" exit sub
     End If
+    
     checkExistConversion = CheckExitUomConversion(CInt(mainUomId),1)
     k = 0
     If (checkExistConversion=0) Then
@@ -54,11 +49,7 @@ Public  Sub addUomConversion()
                 If (uomSelectedCount = 1) Then
                     isSmallUom = 1
                 ElseIf (uomSelectedCount > 1) Then
-                    If (i=uomConCount) Then 
-                        isSmallUom = 1
-                    Else
-                        isSmallUom = 0
-                    End If
+                    If (i=uomConCount) Then isSmallUom = 1 Else  isSmallUom = 0
                 End If
                 uomConName = Application.VLookup(CInt(arrUomConId(k)),rngUomList,5,False)
                 rngUomCon.Cells(lastRowUomCon,1) = lastRowUomCon 'Id
