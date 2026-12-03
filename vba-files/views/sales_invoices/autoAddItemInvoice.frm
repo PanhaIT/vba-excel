@@ -40,11 +40,11 @@ Private Sub iconReset_Click()
 End Sub
 
 Private Sub iconSave_Click()
-    saveAutoInvoice
+    saveFormAutoInvoice
 End Sub
 
 Private Sub save_Click()
-    saveAutoInvoice
+    saveFormAutoInvoice
 End Sub
 
 Private Sub resetField()
@@ -278,11 +278,11 @@ Private Sub UserForm_QueryClose(cancel As Integer, CloseMode As Integer)
 
 End Sub
 
-Private Sub saveAutoInvoice()
+Private Sub saveFormAutoInvoice()
     Dim activeWorkbook As Workbook
     Dim ws_invoice As Worksheet
     Dim targetAmount As Variant ' Must be Variant to hold a Decimal subtype
-    Dim priceTypeId As Long, locationId As Long, locationGroupId As Long, branchId As Long, invoiceNote As String
+    Dim priceTypeId As Long, locationId As Long, locationGroupId As Long, branchId As Long
     Dim selectedPgroup As Variant
     Dim invoiceDate As Date
 
@@ -291,7 +291,7 @@ Private Sub saveAutoInvoice()
 
     With Me
         priceTypeId       = CLng(Mid(.invoice_price_type, 1, 2))
-        invoiceDate       = .invoice_date
+        invoiceDate       = Format(.invoice_date,"dd/mm/yy")
         branchId          = CLng(Mid(.branch, 1, 2))
         locationGroupId   = CLng(Mid(.warehouse, 1, 3))
         locationId        = CLng(Mid(.location, 1, 3))
@@ -300,13 +300,13 @@ Private Sub saveAutoInvoice()
     End With
 
     selectedPgroup = Me.getSelectedItems() 'get selected product group
-    Call addItemsInvoice(targetAmount,branchId,locationGroupId,locationId,invoiceDate,priceTypeId,selectedPgroup,activeWorkbook)
+    Call generateAutoItemsInvoice(targetAmount,branchId,locationGroupId,locationId,invoiceDate,priceTypeId,selectedPgroup,activeWorkbook)
 
     resetField
     Hide
 End Sub
 
-Public Function addItemsInvoice(targetAmount As Variant, _
+Public Function generateAutoItemsInvoice(targetAmount As Variant, _
                                         branchId As Long, _
                                         locationGroupId As Long, _
                                         locationId As Long, _
@@ -347,7 +347,7 @@ Public Function addItemsInvoice(targetAmount As Variant, _
     Dim smallValUom As long, smallQty As long, mainUomId As Long
     Dim ws_uom,ws_uom_con As Worksheet
     Dim rng_uom_list As Range
-    Dim dropdwonUomList As String:dropdwonUomList=""
+    Dim strUom As String:strUom=""
 
     Set ws_uom          = activeWorkbook.Sheets("UoM")
     Set rng_uom_list    = ws_uom.Range("C8:I" & ws_uom.Cells(Rows.Count,"C").End(xlUp).row)
@@ -362,7 +362,7 @@ Public Function addItemsInvoice(targetAmount As Variant, _
                 productSku      = rngProduct.Cells(i, 4).Value
                 productName     = rngProduct.Cells(i, 6).Value
                 productUom      = rngProduct.Cells(i, 8).Value
-                pgroupProd      = rngProduct.Cells(i, 9).Value
+                ' pgroupProd      = rngProduct.Cells(i, 9).Value
                 unitPrice       = rngProduct.Cells(i, 15).Value
                 smallQty        = rngProduct.Cells(i, 16).Value
                 smallValUom     = rngProduct.Cells(i, 18).Value
@@ -370,7 +370,7 @@ Public Function addItemsInvoice(targetAmount As Variant, _
                 mainUomId       = CLng(MID(productUom, 1, 3))
                 Dim uomCount As Long:uomCount = 1
 
-                dropdwonUomList = productUom & "#" & smallValUom
+                strUom = productUom & "#" & smallValUom
                 If (smallValUom > 1) Then
                     Dim totalConversion, smallMainUomId, middleMainUomId, middleValUom, countMiddleUom, countSmallUom, index ,index1 As Integer
                     Dim criteriaRange, criteriaRange1, criteriaRange2, criteriaRange3,criteriaRange4 As Range
@@ -392,7 +392,7 @@ Public Function addItemsInvoice(targetAmount As Variant, _
                     If (countSmallUom > 0) Then 
                         smallMainUomId  = Slookup(mainUomId * 1, ws_uom_con.Range("D8:J500"), CInt(index1), ws_uom_con.Range("I8:I500"), 1, ws_uom_con.Range("J8:J500"), 1)
                         smallUomName    = Application.VLOOKUP(smallMainUomId,rng_uom_list,5,FALSE)
-                        dropdwonUomList = dropdwonUomList & ";" & PadStr(smallMainUomId, 3, "0", xlHAlignRight) & "." & smallUomName & "#" & smallValUom
+                        strUom = strUom & ";" & PadStr(smallMainUomId, 3, "0", xlHAlignRight) & "." & smallUomName & "#" & smallValUom
                         uomCount        = uomCount + 1
                     End If
 
@@ -403,17 +403,17 @@ Public Function addItemsInvoice(targetAmount As Variant, _
                             middleMainUomId  = Slookup(mainUomId * 1, ws_uom_con.Range("D8:J500"), CInt(index1), ws_uom_con.Range("I8:I500"), 0, ws_uom_con.Range("J8:J500"), 1)
                             middleValUom     = Slookup(mainUomId * 1, ws_uom_con.Range("D8:J500"), CInt(index), ws_uom_con.Range("I8:I500"), 0, ws_uom_con.Range("J8:J500"), 1)
                             middleUomName    = Application.VLOOKUP(middleMainUomId,rng_uom_list,5,FALSE)
-                            dropdwonUomList  = dropdwonUomList & ";" & PadStr(middleMainUomId, 3, "0", xlHAlignRight) & "." & middleUomName & "#" & middleValUom
+                            strUom  = strUom & ";" & PadStr(middleMainUomId, 3, "0", xlHAlignRight) & "." & middleUomName & "#" & middleValUom
                             uomCount         = uomCount + 1
                         End If
                     End If
                 End If
-                existItem.Add Array(productId,productSku,productName,dropdwonUomList,smallValUom,unitPrice,productOption,uomCount,priceTypeId,branchId,locationId,locationGroupId) 'add array product to collection
+                existItem.Add Array(productId,productSku,productName,strUom,smallValUom,unitPrice,productOption,uomCount,priceTypeId,branchId,locationId,locationGroupId) 'add array product to collection
             End If
         End If
     Next i
 
-    debug.print "existItem.Count=" & existItem.Count
+    ' debug.print "existItem.Count=" & existItem.Count
 
     If existItem.Count = 0 Then
         MsgBox "No products found matching the selected groups and price type.", vbExclamation
@@ -432,8 +432,10 @@ Public Function addItemsInvoice(targetAmount As Variant, _
     Dim attempts As Integer:attempts = 1
     Dim invRow As Long:invRow =1
 
-    Set rngWsInv = wsInv.Range("BD8:BI8")
-    wsInv.Range("BD8:BI80").Value = ""
+    ' Set rngWsInv = wsInv.Range("BD8:BI8")
+    ' wsInv.Range("BD8:BI80").Value = ""
+    Set rngWsInv = wsInv.Range("M8:P87")
+    wsInv.Range("M8:P87").Value = ""
 
     Do While remainAmount > 0 And unitPrice < remainAmount And invRow <= existItem.Count And existItem.Count > 0 And attempts <= 79
         arrItemData     = existItem(invRow)
@@ -453,7 +455,7 @@ Public Function addItemsInvoice(targetAmount As Variant, _
         If (unitPrice > 0 And unitPrice <= remainAmount) Then
             maxQty = Int(remainAmount / unitPrice)
             chosenQty = IIF(maxQty > 5, Int((5 * Rnd) + 1), Int((maxQty * Rnd) + 1))
-            totalPrice = Format(chosenQty * unitPrice, "#,##0.00")
+            totalPrice = chosenQty * unitPrice
 
             If (uomCount = 1) Then
                 uomData     = Split(uomConData(0), "#")(0)
@@ -462,7 +464,7 @@ Public Function addItemsInvoice(targetAmount As Variant, _
                 Dim searchStr As String: searchStr = "unit"
                 If InStr(1, LCase(uomConData(0)), searchStr, vbBinaryCompare) > 0 Then
                     uomData     = Split(uomConData(0), "#")(0)
-                    conversion  = 1 'Split(uomConData(0), "#")(1)
+                    conversion  = 1
                 Else
                     uomData     = Split(uomConData(1), "#")(0)
                     conversion  = Split(uomConData(1), "#")(1)
@@ -481,14 +483,18 @@ Public Function addItemsInvoice(targetAmount As Variant, _
                 unitPrice = Application.WorksheetFunction.Round(unitPrice / conversion, 2)
             End If
 
-            rngWsInv.Cells(invRow, 1).Value = productSku   ' Barcode
-            rngWsInv.Cells(invRow, 2).Value = productName  ' Product Name
-            rngWsInv.Cells(invRow, 3).Value = chosenQty    ' Qty
-            rngWsInv.Cells(invRow, 4).Value = uomData      ' Uom
-            rngWsInv.Cells(invRow, 5).Value = Format(unitPrice, "#,##0.00")  ' Unit Price
-            rngWsInv.Cells(invRow, 6).Value = productOption  ' Product Option
+            ' rngWsInv.Cells(invRow, 1).Value = productSku   ' Barcode
+            ' rngWsInv.Cells(invRow, 2).Value = productOption 'productName  ' Product Name
+            ' rngWsInv.Cells(invRow, 3).Value = chosenQty    ' Qty
+            ' rngWsInv.Cells(invRow, 4).Value = uomData      ' Uom
+            ' rngWsInv.Cells(invRow, 5).Value = unitPrice ' Unit Price
+            ' rngWsInv.Cells(invRow, 6).Value = productOption  ' Product Option
 
-            remainAmount = Format(Round(remainAmount - totalPrice, 2), "#,##0.00")
+            rngWsInv.Cells(invRow, 1).Value = productOption 'productName  ' Product Name
+            rngWsInv.Cells(invRow, 2).Value = chosenQty    ' Qty
+            rngWsInv.Cells(invRow, 4).Value = uomData      ' Uom
+
+            remainAmount = Application.WorksheetFunction.Round(remainAmount - totalPrice, 2)
             existItem.Remove invRow
             invRow = invRow + 1
         End If
