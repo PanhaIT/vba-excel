@@ -1,4 +1,5 @@
 Attribute VB_Name = "add_quotation"
+Option Explicit
 
 Public Sub printquotLetterHead()
   ActiveSheet.Range("quot_print_letter_head").PrintPreview

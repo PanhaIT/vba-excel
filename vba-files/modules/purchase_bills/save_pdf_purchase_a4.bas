@@ -1,4 +1,5 @@
 Attribute VB_Name = "save_pdf_purchase_a4" 
+Option Explicit
 
 Public  Sub savePdfPurchaseBillA4()
     OnStart

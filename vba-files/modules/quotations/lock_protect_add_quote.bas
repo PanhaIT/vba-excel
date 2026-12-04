@@ -1,4 +1,5 @@
 Attribute VB_Name = "lock_protect_add_quote"
+Option Explicit
 
 Public  Sub LockAddQuoteSheet()
     Dim activeWorkbook As Workbook

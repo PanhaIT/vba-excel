@@ -1,4 +1,5 @@
 Attribute VB_Name = "save_pdf_print_adj"
+Option Explicit
 
 Public  Sub savePdfInvAdjustment()
     OnStart

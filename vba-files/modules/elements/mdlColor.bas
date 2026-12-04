@@ -1,148 +1,148 @@
 Attribute VB_Name = "mdlColor"
-' Public Theme, ThemeIcon
-' Public NavFrameColor        As Long
-' Public NavMenuColor         As Long
-' Public NavForeColor         As Long
-' Public RowBackBackColor     As Long
-' Public HeaderColor          As Long
-' Public topBarInfo           As Long
+Public Theme, ThemeIcon
+Public NavFrameColor        As Long
+Public NavMenuColor         As Long
+Public NavForeColor         As Long
+Public RowBackBackColor     As Long
+Public HeaderColor          As Long
+Public topBarInfo           As Long
 
-' Public ActiveBackLeftMenu   As Long
-' Public MenuLabel            As Long
-' Public MenuBorder           As Long
-' Public BackLabelMenu        As Long
+Public ActiveBackLeftMenu   As Long
+Public MenuLabel            As Long
+Public MenuBorder           As Long
+Public BackLabelMenu        As Long
 
-' Public SortIconHead         As Long
-' Public SortIconHover        As Long
-' Public RowBackground        As Long
-' Public EditIconActive       As Long
-' Public EditIconHover        As Long
-' Public DeleteIconHover      As Long
-' Public DeleteIconActive     As Long
-' Public ActionLabelBack      As Long
-' Public ActivePagination     As Long
-' Public PaginationHover      As Long
+Public SortIconHead         As Long
+Public SortIconHover        As Long
+Public RowBackground        As Long
+Public EditIconActive       As Long
+Public EditIconHover        As Long
+Public DeleteIconHover      As Long
+Public DeleteIconActive     As Long
+Public ActionLabelBack      As Long
+Public ActivePagination     As Long
+Public PaginationHover      As Long
 
-' Function Colors() As Long
-'     Dim r As Integer, g As Integer, b As Integer
-'     r = Int(Rnd * 256)
-'     g = Int(Rnd * 256)
-'     b = Int(Rnd * 256)
-'     Colors = RGB(r, g, b)
-' End Function
+Function Colors() As Long
+    Dim r As Integer, g As Integer, b As Integer
+    r = Int(Rnd * 256)
+    g = Int(Rnd * 256)
+    b = Int(Rnd * 256)
+    Colors = RGB(r, g, b)
+End Function
 
-' Sub MenuThemeColor(themeType As String) 
-'     'Theme = themeType in Sub MenuThemeColor
-'     If themeType = "Dark" Then
-'         NavFrameColor           = GenHexToRGB("#f0f0f0") 'RGB(240,240,240) '#f0f0f0
-'         NavForeColor            = GenHexToRGB("#C8C8C8") 'RGB(200,200,200) '#C8C8C8
-'         topBarInfo              = GenHexToRGB("#005ea2") 'RGB(0,94,162) '#005ea2
-'         RowBackBackColor        = GenHexToRGB("#f0f0f0") 'RGB(240,240,240) '#f0f0f0
-'         HeaderColor             = GenHexToRGB("#2e2e2e") 'RGB(46,46,46) '#2e2e2e
-'         ActivePagination        = GenHexToRGB("#a9aeb1") 'RGB(169, 174, 177)  '#a9aeb1
-'         PaginationHover         = GenHexToRGB("#71767a") 'RGB(113, 118, 122)  '#71767a
+Sub MenuThemeColor(themeType As String) 
+    'Theme = themeType in Sub MenuThemeColor
+    If themeType = "Dark" Then
+        NavFrameColor           = GenHexToRGB("#f0f0f0") 'RGB(240,240,240) '#f0f0f0
+        NavForeColor            = GenHexToRGB("#C8C8C8") 'RGB(200,200,200) '#C8C8C8
+        topBarInfo              = GenHexToRGB("#005ea2") 'RGB(0,94,162) '#005ea2
+        RowBackBackColor        = GenHexToRGB("#f0f0f0") 'RGB(240,240,240) '#f0f0f0
+        HeaderColor             = GenHexToRGB("#2e2e2e") 'RGB(46,46,46) '#2e2e2e
+        ActivePagination        = GenHexToRGB("#a9aeb1") 'RGB(169, 174, 177)  '#a9aeb1
+        PaginationHover         = GenHexToRGB("#71767a") 'RGB(113, 118, 122)  '#71767a
 
-'         ActiveBackLeftMenu      = GenHexToRGB("#005ea2") 'RGB(0,94,162) '#191b1b
-'         MenuLabel               = GenHexToRGB("#005ea2") 'RGB(0,94,162) '#005ea2
-'         MenuBorder              = GenHexToRGB("#c9c9c9") 'RGB(201,201,201) '#c9c9c9
-'         BackLabelMenu           = GenHexToRGB("#e6e6e6") 'RGB(230,230,230) '#e6e6e6
+        ActiveBackLeftMenu      = GenHexToRGB("#005ea2") 'RGB(0,94,162) '#191b1b
+        MenuLabel               = GenHexToRGB("#005ea2") 'RGB(0,94,162) '#005ea2
+        MenuBorder              = GenHexToRGB("#c9c9c9") 'RGB(201,201,201) '#c9c9c9
+        BackLabelMenu           = GenHexToRGB("#e6e6e6") 'RGB(230,230,230) '#e6e6e6
 
-'         SortIconHead            = GenHexToRGB("#98afd2") 'RGB(152,175,210) '#98afd2
-'         SortIconHover           = GenHexToRGB("#005ea2") 'RGB(0,94,162) '#005ea2
-'         RowBackground           = GenHexToRGB("#f6f6f6") 'RGB(246,246,246) '#f6f6f6
-'         EditIconActive          = GenHexToRGB("#98afd2") 'RGB(152,175,210) '#98afd2
-'         EditIconHover           = GenHexToRGB("#345d96") 'RGB(52,93,150) '	#345d96
-'         DeleteIconHover         = GenHexToRGB("#fb5a47") 'RGB(251,90,71) '#fb5a47
-'         DeleteIconActive        = GenHexToRGB("#f7bbb1") 'RGB(247,187,177) '#f7bbb1
-'         ActionLabelBack         = GenHexToRGB("#1a4480") 'RGB(26,68,128) '#1a4480
-'     ElseIf themeType = "Light" Then
-'         NavFrameColor           = vbWhite
-'         topBarInfo              = vbWhite
-'         NavForeColor            = GenHexToRGB("#1b2b85")  'RGB(27,43,133) '#1b2b85
-'         RowBackBackColor        = GenHexToRGB("#f0f0f0")  'RGB(240,240,240) '#f0f0f0
-'         HeaderColor             = GenHexToRGB("#2e2e2e")  'RGB(46,46,46) '#2e2e2e
-'         ActivePagination        = GenHexToRGB("#a9aeb1") 'RGB(169, 174, 177)  '#a9aeb1
-'         PaginationHover         = GenHexToRGB("#71767a") 'RGB(113, 118, 122)  '#71767a
+        SortIconHead            = GenHexToRGB("#98afd2") 'RGB(152,175,210) '#98afd2
+        SortIconHover           = GenHexToRGB("#005ea2") 'RGB(0,94,162) '#005ea2
+        RowBackground           = GenHexToRGB("#f6f6f6") 'RGB(246,246,246) '#f6f6f6
+        EditIconActive          = GenHexToRGB("#98afd2") 'RGB(152,175,210) '#98afd2
+        EditIconHover           = GenHexToRGB("#345d96") 'RGB(52,93,150) '	#345d96
+        DeleteIconHover         = GenHexToRGB("#fb5a47") 'RGB(251,90,71) '#fb5a47
+        DeleteIconActive        = GenHexToRGB("#f7bbb1") 'RGB(247,187,177) '#f7bbb1
+        ActionLabelBack         = GenHexToRGB("#1a4480") 'RGB(26,68,128) '#1a4480
+    ElseIf themeType = "Light" Then
+        NavFrameColor           = vbWhite
+        topBarInfo              = vbWhite
+        NavForeColor            = GenHexToRGB("#1b2b85")  'RGB(27,43,133) '#1b2b85
+        RowBackBackColor        = GenHexToRGB("#f0f0f0")  'RGB(240,240,240) '#f0f0f0
+        HeaderColor             = GenHexToRGB("#2e2e2e")  'RGB(46,46,46) '#2e2e2e
+        ActivePagination        = GenHexToRGB("#a9aeb1") 'RGB(169, 174, 177)  '#a9aeb1
+        PaginationHover         = GenHexToRGB("#71767a") 'RGB(113, 118, 122)  '#71767a
         
-'         ActiveBackLeftMenu      = GenHexToRGB("#005ea2") 'RGB(0,94,162) '#005ea2
-'         MenuLabel               = GenHexToRGB("#005ea2") 'RGB(0,94,162) '#005ea2
-'         MenuBorder              = GenHexToRGB("#c9c9c9") 'RGB(201,201,201) '#c9c9c9
-'         BackLabelMenu           = GenHexToRGB("#e6e6e6") 'RGB(230,230,230) '#e6e6e6
+        ActiveBackLeftMenu      = GenHexToRGB("#005ea2") 'RGB(0,94,162) '#005ea2
+        MenuLabel               = GenHexToRGB("#005ea2") 'RGB(0,94,162) '#005ea2
+        MenuBorder              = GenHexToRGB("#c9c9c9") 'RGB(201,201,201) '#c9c9c9
+        BackLabelMenu           = GenHexToRGB("#e6e6e6") 'RGB(230,230,230) '#e6e6e6
 
-'         SortIconHead            = GenHexToRGB("#98afd2") 'RGB(152,175,210) '#98afd2
-'         SortIconHover           = GenHexToRGB("#005ea2") 'RGB(0,94,162) '#005ea2
-'         RowBackground           = GenHexToRGB("#f6f6f6") 'RGB(246,246,246) '#f6f6f6
-'         EditIconActive          = GenHexToRGB("#98afd2") 'RGB(152,175,210) '#98afd2
-'         EditIconHover           = GenHexToRGB("#345d96") 'RGB(52,93,150) '	#345d96
-'         DeleteIconHover         = GenHexToRGB("#fb5a47") 'RGB(251,90,71) '#fb5a47
-'         DeleteIconActive        = GenHexToRGB("#f7bbb1") 'RGB(247,187,177) '#f7bbb1
-'         ActionLabelBack         = GenHexToRGB("#1a4480") 'RGB(26,68,128) '#1a4480
-'     End If
-'     Theme = themeType
-' End Sub
+        SortIconHead            = GenHexToRGB("#98afd2") 'RGB(152,175,210) '#98afd2
+        SortIconHover           = GenHexToRGB("#005ea2") 'RGB(0,94,162) '#005ea2
+        RowBackground           = GenHexToRGB("#f6f6f6") 'RGB(246,246,246) '#f6f6f6
+        EditIconActive          = GenHexToRGB("#98afd2") 'RGB(152,175,210) '#98afd2
+        EditIconHover           = GenHexToRGB("#345d96") 'RGB(52,93,150) '	#345d96
+        DeleteIconHover         = GenHexToRGB("#fb5a47") 'RGB(251,90,71) '#fb5a47
+        DeleteIconActive        = GenHexToRGB("#f7bbb1") 'RGB(247,187,177) '#f7bbb1
+        ActionLabelBack         = GenHexToRGB("#1a4480") 'RGB(26,68,128) '#1a4480
+    End If
+    Theme = themeType
+End Sub
 
-' Public Function HexToRGB(hexColor As String) As String
-'     ' Purpose: Convert a Hex color code (e.g., "#FFAA00" or "FFAA00") to a VBA RGB Long value
-'     Dim R As Integer
-'     Dim G As Integer
-'     Dim B As Integer
-'     Dim hexValue As String
+Public Function HexToRGB(hexColor As String) As String
+    ' Purpose: Convert a Hex color code (e.g., "#FFAA00" or "FFAA00") to a VBA RGB Long value
+    Dim R As Integer
+    Dim G As Integer
+    Dim B As Integer
+    Dim hexValue As String
     
-'     ' Remove the "#" if it exists
-'     hexValue = Replace(UCase(hexColor), "#", "")
+    ' Remove the "#" if it exists
+    hexValue = Replace(UCase(hexColor), "#", "")
     
-'     ' Ensure the string is 6 characters long (pad with leading zeros if necessary)
-'     hexValue = Right$("000000" & hexValue, 6)
+    ' Ensure the string is 6 characters long (pad with leading zeros if necessary)
+    hexValue = Right$("000000" & hexValue, 6)
     
-'     ' Extract the R, G, and B components and convert them from hex to decimal
-'     ' Val("&H" & ...) interprets the hex string as a hexadecimal number
-'     R = Val("&H" & Mid(hexValue, 1, 2))
-'     G = Val("&H" & Mid(hexValue, 3, 2))
-'     B = Val("&H" & Mid(hexValue, 5, 2))
+    ' Extract the R, G, and B components and convert them from hex to decimal
+    ' Val("&H" & ...) interprets the hex string as a hexadecimal number
+    R = Val("&H" & Mid(hexValue, 1, 2))
+    G = Val("&H" & Mid(hexValue, 3, 2))
+    B = Val("&H" & Mid(hexValue, 5, 2))
     
-'     ' Use the built-in RGB function to return the final VBA color value (Long integer)
-'     HexToRGB = "RGB(" & R & "," &  G & "," & B & ")" 
-' End Function
+    ' Use the built-in RGB function to return the final VBA color value (Long integer)
+    HexToRGB = "RGB(" & R & "," &  G & "," & B & ")" 
+End Function
 
-' Public Sub SetColorRGB()
-'     Dim ws As Worksheet
-'     Dim colorRange As Range
-'     Dim i, useRangeId As Integer
-'     Dim Col As Range
+Public Sub SetColorRGB()
+    Dim ws As Worksheet
+    Dim colorRange As Range
+    Dim i, useRangeId As Integer
+    Dim Col As Range
 
-'     Set ws = Sheets("Color")
-'     Set colorRange = ActiveSheet.Range("A3:F462")
-'     useRangeId = ws.Cells(Rows.Count, "D").End(xlUp).Row - 2
-'     For i = 1 To useRangeId
-'         For Each Col In colorRange.Columns
-'             If (Col.Cells(1, 1).Address = "$D$3") Then 
-'                 ws.Range("C" & i+2).Interior.Color = GenHexToRGB(Col.Cells(i, 1).Value)
-'             End If
-'         Next Col
-'     Next i
-' End Sub
+    Set ws = Sheets("Color")
+    Set colorRange = ActiveSheet.Range("A3:F462")
+    useRangeId = ws.Cells(Rows.Count, "D").End(xlUp).Row - 2
+    For i = 1 To useRangeId
+        For Each Col In colorRange.Columns
+            If (Col.Cells(1, 1).Address = "$D$3") Then 
+                ws.Range("C" & i+2).Interior.Color = GenHexToRGB(Col.Cells(i, 1).Value)
+            End If
+        Next Col
+    Next i
+End Sub
 
-' Public Function GenHexToRGB(hexColor As String) As Long
-'     Dim R As Integer
-'     Dim G As Integer
-'     Dim B As Integer
-'     Dim hexValue As String
+Public Function GenHexToRGB(hexColor As String) As Long
+    Dim R As Integer
+    Dim G As Integer
+    Dim B As Integer
+    Dim hexValue As String
     
-'     ' Remove the "#" if it exists
-'     hexValue = Replace(UCase(hexColor), "#", "")
+    ' Remove the "#" if it exists
+    hexValue = Replace(UCase(hexColor), "#", "")
     
-'     ' Ensure the string is 6 characters long (pad with leading zeros if necessary)
-'     hexValue = right$("000000" & hexValue, 6)
+    ' Ensure the string is 6 characters long (pad with leading zeros if necessary)
+    hexValue = right$("000000" & hexValue, 6)
     
-'     ' Extract the R, G, and B components and convert them from hex to decimal
-'     ' Val("&H" & ...) interprets the hex string as a hexadecimal number
-'     R = Val("&H" & Mid(hexValue, 1, 2))
-'     G = Val("&H" & Mid(hexValue, 3, 2))
-'     B = Val("&H" & Mid(hexValue, 5, 2))
+    ' Extract the R, G, and B components and convert them from hex to decimal
+    ' Val("&H" & ...) interprets the hex string as a hexadecimal number
+    R = Val("&H" & Mid(hexValue, 1, 2))
+    G = Val("&H" & Mid(hexValue, 3, 2))
+    B = Val("&H" & Mid(hexValue, 5, 2))
     
-'     ' Use the built-in RGB function to return the final VBA color value (Long integer)
-'     GenHexToRGB = RGB(R, G, B)
-' End Function
+    ' Use the built-in RGB function to return the final VBA color value (Long integer)
+    GenHexToRGB = RGB(R, G, B)
+End Function
 
 ' No	ColorType	    ColorHex	 RGB
 ' ******************************************************

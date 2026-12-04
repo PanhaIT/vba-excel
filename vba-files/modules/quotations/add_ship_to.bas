@@ -1,4 +1,5 @@
 Attribute VB_Name = "add_ship_to"
+Option Explicit
 
 Public  Sub saveShipTo(id As String)
     Dim shipToCode, telephone, address As String

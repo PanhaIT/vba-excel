@@ -1,4 +1,5 @@
 Attribute VB_Name = "add_uom_conversion"
+Option Explicit
 
 Public  Sub addUomConversion()
     OnStart

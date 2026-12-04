@@ -1,4 +1,5 @@
 Attribute VB_Name = "add_purchase_bill"
+Option Explicit
 
 '******purchase bill service*****
 ' C - Id

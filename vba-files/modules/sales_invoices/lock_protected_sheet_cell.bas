@@ -1,4 +1,5 @@
 Attribute VB_Name = "lock_protected_sheet_cell"
+Option Explicit
 
 Sub LockAddInvoiceSheet()
     Dim activeWorkbook As Workbook

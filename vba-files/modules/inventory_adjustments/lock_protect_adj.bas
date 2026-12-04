@@ -1,4 +1,5 @@
 Attribute VB_Name = "lock_protect_adj"
+Option Explicit
 
 Sub LockAddAdjustmentSheet()
     Dim activeWorkbook As Workbook

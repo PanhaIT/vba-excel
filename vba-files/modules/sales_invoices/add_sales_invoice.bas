@@ -1,4 +1,5 @@
 Attribute VB_Name = "add_sales_invoice"
+Option Explicit
 
 Private Sub SaveSaleInvoice()
     OnStart

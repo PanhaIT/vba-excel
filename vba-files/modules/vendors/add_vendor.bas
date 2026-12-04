@@ -1,5 +1,6 @@
 
 Attribute VB_Name = "add_vendor"
+Option Explicit
 
 Private Sub btnAddVendor()
     With frmVendor

@@ -1,4 +1,5 @@
 Attribute VB_Name = "add_inventory_adjustment"
+Option Explicit
 
 Sub checkDatabaseFileAdj()
     ' Dim checkExistDb As Boolean

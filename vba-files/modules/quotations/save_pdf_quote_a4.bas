@@ -1,4 +1,5 @@
 Attribute VB_Name = "save_pdf_quote_a4"
+Option Explicit
 
 Private  Sub savePdfQuoteA4()
     OnStart

@@ -1,4 +1,5 @@
 Attribute VB_Name = "add_other_expense"
+Option Explicit
 
 Sub SaveOtherExpense()
     Dim expenseCode,expenseNote,referenceInvoiceNo,moduleTypeId,branchId,vendorId,expenseTypeId,branchName,expenseType,expenseWeek,expenseMonth,expenseYear,lastExpId As String

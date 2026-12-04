@@ -1,4 +1,5 @@
 Attribute VB_Name = "add_product_price"
+Option Explicit
 
 Private Sub AddProductPriceByUom()
     OnStart

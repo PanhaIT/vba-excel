@@ -1,5 +1,6 @@
 
 Attribute VB_Name = "add_customer"
+Option Explicit
 
 Private Sub btnAddCustomer()
     With frmCustomer

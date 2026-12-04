@@ -1,4 +1,5 @@
 Attribute VB_Name = "add_seller"
+Option Explicit
 
 Public  Sub saveSeller(sellerId As String)
     Dim sellerName, telephone, address, id, sellerCode, sellerOption, sellerNameEn, email, note As String

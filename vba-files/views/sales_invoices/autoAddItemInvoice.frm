@@ -291,7 +291,7 @@ Private Sub saveFormAutoInvoice()
 
     With Me
         priceTypeId       = CLng(Mid(.invoice_price_type, 1, 2))
-        invoiceDate       = Format(.invoice_date,"dd/mm/yy")
+        invoiceDate       = Format(.invoice_date,"dd/mm/yyyy")
         branchId          = CLng(Mid(.branch, 1, 2))
         locationGroupId   = CLng(Mid(.warehouse, 1, 3))
         locationId        = CLng(Mid(.location, 1, 3))
@@ -335,8 +335,8 @@ Public Function generateAutoItemsInvoice(targetAmount As Variant, _
     End If
     
     ' 2. Filter Matching Products into a Collection
-    Set existItem       = New Collection
-    Set arrPgroupName   = New Collection
+    Set existItem     = New Collection
+    Set arrPgroupName = New Collection
 
     For j = 1 To arrPgroupCount
         arrPgroupName.Add selectedPgroup(j, 2)

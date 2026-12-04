@@ -1,4 +1,5 @@
 Attribute VB_Name = "lock_protect_pb" 
+Option Explicit
 
 Sub LockAddPurchaseBillSheet()
     Dim activeWorkbook As Workbook
