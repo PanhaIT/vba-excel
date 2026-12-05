@@ -236,7 +236,7 @@ End Function
 Public Function checkItemCodeExists(ByVal searchCode As String, ByVal codeArray As Variant) As Boolean
     Dim item As Variant
     For Each item In codeArray
-        If StrComp(item, searchCode, vbTextCompare) = 0 Then checkItemCodeExists = True Exit Function
+        If StrComp(item, searchCode, vbTextCompare) = 0 Then checkItemCodeExists = True:Exit Function
     Next item
     checkItemCodeExists = False
 End Function
