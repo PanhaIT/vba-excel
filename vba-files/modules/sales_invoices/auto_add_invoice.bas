@@ -50,10 +50,7 @@ Public Function generateAutoItemsInvoice(targetAmount As Variant, _
     priceTypeId     = CLng(MID(priceTypeId,1,2))
     arrPgroupCount  = UBound(selectedPgroup, 1) - LBound(selectedPgroup, 1) + 1
 
-    If targetAmount <= 0 Or arrPgroupCount <= 0 Then
-        MsgBox "Please enter a valid Target Amount and Product Group(s).", vbExclamation
-        Exit Function
-    End If
+    If targetAmount <= 0 Or arrPgroupCount <= 0 Then MsgBox "Please enter a valid Target Amount and Product Group(s).", vbExclamation:Exit Function
     
     ' 2. Filter Matching Products into a Collection
     Set existItem     = New Collection
@@ -82,16 +79,13 @@ Public Function generateAutoItemsInvoice(targetAmount As Variant, _
                 productId       = rngProduct.Cells(i, 1).Value
                 productSku      = rngProduct.Cells(i, 4).Value
                 productName     = rngProduct.Cells(i, 6).Value
-                productUom      = rngProduct.Cells(i, 8).Value
-                ' pgroupProd      = rngProduct.Cells(i, 9).Value
+                productUom      = rngProduct.Cells(i, 8).Value 'pgroupProd = rngProduct.Cells(i, 9).Value
                 unitPrice       = rngProduct.Cells(i, 15).Value
                 smallQty        = rngProduct.Cells(i, 16).Value
                 smallValUom     = rngProduct.Cells(i, 18).Value
                 productOption   = rngProduct.Cells(i, 25).Value
                 mainUomId       = CLng(MID(productUom, 1, 3))
                 Dim uomCount As Long:uomCount = 1
-
-                ' debug.print i & "=>productId=" & productId & ",productSku=" & productSku & ",productName=" & productName & ",productUom=" & productUom & ",unitPrice=" & unitPrice & ",smallQty=" & smallQty & ",smallValUom=" & smallValUom & ",mainUomId=" & mainUomId
 
                 strUom = productUom & "#" & smallValUom
                 If (smallValUom > 1) Then
@@ -136,15 +130,12 @@ Public Function generateAutoItemsInvoice(targetAmount As Variant, _
         End If
     Next i
 
-    If existItem.Count = 0 Then
-        MsgBox "No products found matching the selected groups and price type.", vbExclamation
-        Exit Function
-    End If
+    If existItem.Count = 0 Then MsgBox "No products found matching the selected groups and price type.", vbExclamation:Exit Function
 
     Randomize
     remainAmount = targetAmount
     Dim rngWsInv As Range
-    Dim arrItemData As Variant,uomData As Variant,uomConData As Variant,arrProduct As Variant
+    Dim arrItemData As Variant,uomData As Variant,uomConData As Variant
     Dim maxQty As Long, chosenQty As Long,totalUomItem As Long,uomId As Long,qtyByUom As Long,valUom As Long
     Dim totalPrice As Double:totalPrice=0
     Dim itemProductPrice As Double:itemProductPrice=0
@@ -153,11 +144,11 @@ Public Function generateAutoItemsInvoice(targetAmount As Variant, _
     Dim rndIndex As Long:rndIndex=1
     Dim conversion As long:conversion=1
     Dim dicRowAdded As Object:Set dicRowAdded = CreateObject("Scripting.Dictionary")
+    Dim arrProduct As Variant:arrProduct = Array("DKS0305")
 
     ' Set rngWsInvTest = wsInv.Range("BD8:BJ8")
     ' rngWsInvTest.Range("BD8:BJ80").Value = ""
     Set rngWsInv  = wsInv.Range("M8:P87")
-    arrProduct    = Array("DKS0305")
     wsInv.Range("M8:P87").Value = ""
 
     Do While remainAmount > 0 And attempts <= existItem.Count And existItem.Count > 0 'And attempts <= 79
@@ -177,8 +168,7 @@ Public Function generateAutoItemsInvoice(targetAmount As Variant, _
 
         If (uomCount = 1) Then
             uomData     = Split(uomConData(0), "#")(0)
-            conversion  = 1
-            valUom      = conversion
+            conversion  = 1:valUom = 1
         ElseIf (uomCount = 2) Then
             Dim searchStr As String: searchStr = "unit"
             If InStr(1, LCase(uomConData(0)), searchStr, vbBinaryCompare) > 0 or checkItemCodeExists(productSku, arrProduct) = True Then
@@ -186,28 +176,20 @@ Public Function generateAutoItemsInvoice(targetAmount As Variant, _
                 conversion  = 1:valUom = 1 'Split(uomConData(0), "#")(1)
             Else
                 uomData     = Split(uomConData(1), "#")(0)
-                conversion  = Split(uomConData(1), "#")(1)
-                valUom      = conversion
+                conversion  = Split(uomConData(1), "#")(1):valUom = conversion
             End If
         ElseIf (uomCount = 3) Then
             uomData     = Split(uomConData(2), "#")(0)
-            conversion  = Split(uomConData(2), "#")(1)
-            valUom      = conversion
+            conversion  = Split(uomConData(2), "#")(1):valUom = conversion
         End If
 
         qtyByUom         = IIF(smallQty > 0, Int(smallQty / (smallValUom / valUom)),1)
         uomId            = CLng(MID(uomData, 1, 3))
         itemProductPrice = getProductPriceByUom(productId,branchId,priceTypeId,uomId,activeWorkbook)
-
-        If (itemProductPrice > 0) Then
-            unitPrice = itemProductPrice
-        Else
-            unitPrice = Application.WorksheetFunction.Round(unitPrice / conversion, 2)
-        End If
-
-        maxQty      = IIF(qtyByUom > 0,Int(5 * qtyByUom / 100),1)
-        chosenQty   = IIF(maxQty > 0,maxQty,1)
-        totalPrice  = chosenQty * unitPrice
+        unitPrice        = IIF(itemProductPrice > 0, itemProductPrice, Application.WorksheetFunction.Round(unitPrice / conversion, 2))
+        maxQty           = IIF(qtyByUom > 0,Int(5 * qtyByUom / 100),1)
+        chosenQty        = IIF(maxQty > 0,maxQty,1)
+        totalPrice       = chosenQty * unitPrice
 
         If (unitPrice <= remainAmount And dicRowAdded.Exists(productId) = False) Then
             ' rngWsInv.Cells(invRow, 1).Value = productSku   ' Barcode

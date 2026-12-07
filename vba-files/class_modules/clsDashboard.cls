@@ -7,26 +7,18 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = False
 Attribute VB_Exposed = False
+
 Public WithEvents mForm             As MSForms.UserForm
-Attribute mForm.VB_VarHelpID = -1
 Public WithEvents mPage             As MSForms.MultiPage
-Attribute mPage.VB_VarHelpID = -1
 'Public WithEvents mFrame            As MSForms.Frame
 
-Public WithEvents DashBackLabel     As MSForms.Label
-Attribute DashBackLabel.VB_VarHelpID = -1
-Public WithEvents DashIcon          As MSForms.Label
-Attribute DashIcon.VB_VarHelpID = -1
-Public WithEvents DashIconBig       As MSForms.Label
-Attribute DashIconBig.VB_VarHelpID = -1
-Public WithEvents DashCircle        As MSForms.Label
-Attribute DashCircle.VB_VarHelpID = -1
-Public WithEvents DashLabel         As MSForms.Label
-Attribute DashLabel.VB_VarHelpID = -1
-Public WithEvents DashSubLabel      As MSForms.Label
-Attribute DashSubLabel.VB_VarHelpID = -1
-Public WithEvents DashBottom        As MSForms.Label
-Attribute DashBottom.VB_VarHelpID = -1
+Public WithEvents DashBackLabel     As MSForms.label
+Public WithEvents DashIcon          As MSForms.label
+Public WithEvents DashIconBig       As MSForms.label
+Public WithEvents DashCircle        As MSForms.label
+Public WithEvents DashLabel         As MSForms.label
+Public WithEvents DashSubLabel      As MSForms.label
+Public WithEvents DashBottom        As MSForms.label
 
 Public dashLeft As Integer
 Public IconCode

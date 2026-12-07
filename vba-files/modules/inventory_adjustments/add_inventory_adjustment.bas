@@ -1,55 +1,67 @@
 Attribute VB_Name = "add_inventory_adjustment"
 Option Explicit
 
-Sub checkDatabaseFileAdj()
-    ' Dim checkExistDb As Boolean
-    ' Dim ws_file_setting As Worksheet
-    ' Dim MyFSO As New FileSystemObject
-    ' Dim databasePath, databaseFile, glFile, inventoryFile As String
-    
-    ' Set ws_file_setting = Sheets("FilesSetting")
-    ' databasePath = ws_file_setting.Range("database_path").Value
-
-    ' databaseFile = databasePath & "inventory_adjustments.xlsm"
-    ' inventoryFile = databasePath & "inventories.xlsm"
-    ' glFile = databasePath & "general_ledgers.xlsm"
-
-    ' '1=Inventory Ajustment
-    ' checkExistDb = checkDatabaseFile(1)
-    ' If (checkExistDb = True) Then
-    '     Application.ScreenUpdating = False
-    '     Application.DisplayAlerts  = False
-
-    '     Dim wb, wbDatabase As Workbook
-    '     Dim ws As Worksheet
-    '     Set ws = Sheets("InventoryAdj") 'specify here which worksheet to use
-    '     Set wbDatabase = Workbooks.Open(databaseFile)  'add here the path of your text file
-    '     ws.Range("R4").Copy Destination:=wbDatabase.Sheets("InvAdjData").Range("N6") 'pass text from text file to sheet excel
-    '     wbDatabase.Close SaveChanges:=TRUE
-    '     ' Application.CutCopyMode = False
-    '     Application.ScreenUpdating = TRUE
-    '     Application.DisplayAlerts  = TRUE
-    ' Else
-    ' End If
-End Sub
-
 Public Sub SaveAdjustStock()
     OnStart
-    'Define variable
-    Dim lotsNumber,refInvoice,checkRefStock,locationId,locationGroupId,invAdjMemo,createdBy,branchId,stockType,uom As String
-    Dim a, b, i, j, LastRowInvTotal, lastRowInvTotalDetail As Long
-    Dim invGroupTotal, invTotalGroupDetail, proCostHisRange, ws_gl_data, ws_gld_data, invValuation, rangeAddStock, rngInventoryAdj, InvAdjData, rngInventoryAdjDetail, rngInventory, rangInvTotalDetail As Range
-    Dim LastRowInvGroupTotal, lastInvTotalGroupDetail, smallUomVal,conversion,invValId,gl_id,gld_id,gld_adj_detail_id,gld_detail_id As Integer
-    Dim itemType,chartAccount,adjWeek,adjMonth,adjYear,invAdjId,invAdjDetailId,inventoryId,invTotalDetailId, statusAdjust, totalAdjQty As Integer
-    Dim last_product_id, invGroupTotalId, invTotalGroupDetailId, productId, productCode, productName,qtyEnding, currentStock, qtyAdjustSmall, qtyInvTotal As Integer
-    Dim totalCostByItem, newUnitCost, unitCostBigUom, bigQtyAdj,qtyOnHand,qtyOnHandSmall,costByUom, costSmallUom,totalCost As Double
-    Dim qtySaleFree, qtyPosFree, qtySrFree, qtyInvAdj, qtySale, qtyPos, qtyPb, qtyPr, qtySr, qtyToIn, qtyToOut, stockIn, stockOut, totalQty As Integer
-    Dim rngProductList,productRange As Range
-    Dim adjustDate, createdDate, expiredDate As Date
-    Dim ws_group_total, ws_group_total_detail, ws_product, ws_pro_cost_his, ws_gld, ws_gl, ws_adj,ws_adj_d,ws_inv,ws_inv_total,ws_inv_total_detail AS Worksheet
+
+    '*****************Declaration variable****************
+    'Worksheet, workbook variables
+    Dim activeWorkbook, wbDatabase As Workbook
+    Dim ws_invVal As Worksheet, ws_product AS Worksheet, ws_pro_cost_his AS Worksheet, ws_inv_total_detail AS Worksheet
+    Dim ws As Worksheet, ws_file_setting As Worksheet, ws_group_total AS Worksheet, ws_group_total_detail AS Worksheet
+    Dim ws_gld AS Worksheet, ws_gl AS Worksheet, ws_adj AS Worksheet, ws_adj_d AS Worksheet, ws_inv AS Worksheet, ws_inv_total AS Worksheet
+
+    'loop variables
+    Dim a As Long, b As Long, i As Long, j As Long
+
+    'data variables
+    Dim adjustDate As Date, createdDate As Date, expiredDate As Date
+
+    'inventory ajustment variables
+    Dim invAdjCode As String, remark As String
+    Dim refInvoice As String, checkRefStock As String , invAdjMemo As String, stockType As String, uom As String
+    Dim itemType As Integer, adjWeek As Integer, adjMonth As Integer, adjYear As Integer, statusAdjust As Integer, createdBy As String
+    Dim invAdjId As Long
+
+    'inventory adjustment detail variables
+    Dim invAdjDetailId As Long, totalAdjQty As Long
+    Dim smallUomVal As Integer, conversion As Integer
+
+    'inventory amount variables
+    Dim totalCostByItem As Double, newUnitCost As Double, unitCostBigUom As Double, bigQtyAdj As Double, qtyOnHand As Double
+    Dim qtyOnHandSmall As Double, costByUom As Double, costSmallUom As Double, totalCost As Double, unitCost As Double
+
+    'inventory variables
+    Dim qtySaleFree As Long, qtyPosFree As Long, qtySrFree As Long, qtyInvAdj As Long, qtySale As Long, qtyPos As Long, qtyPb As Long, qtyPr As Long, qtySr As Long
+    Dim qtyToIn As Long, qtyToOut As Long, stockIn As Long, stockOut As Long, totalQty As Long, qtyEnding As Long, currentStock As Long, qtyAdjustSmall As Long, qtyInvTotal As Long
+    Dim invGroupTotal As Range, invTotalGroupDetail As Range, invValuation As Range, rangeAddStock As Range, rngInventoryAdj As Range
+    Dim InvAdjData As Range, rngInventoryAdjDetail As Range, rngInventory As Range, rangInvTotalDetail As Range
+    Dim LastRowInvGroupTotal As Long, lastInvTotalGroupDetail As Long, LastRowInvTotal, lastRowInvTotalDetail As Long
+    Dim inventoryId As Long, invTotalDetailId As Long, invValId As Long, invGroupTotalId As Long , invTotalGroupDetailId As Long, invTotalId As Long
+    Dim checkExistProductInvTotal As Long, checkExistProductInvTotalDetail As Long, checkExistItemInvGroupTotal As Long
+    Dim checkExistItemInvGroupTotalDetail As Long, stockByDateInvGroupTotalDetail As Long, stockAvailableInvGroupTotal As Long
+    Dim invTotal AS Range
+
+    'chart of account variables
+    Dim chartAccount As Integer
+
+    'general ledger variables
+    Dim gl_id,gld_id As integer, gld_adj_detail_id As integer, gld_detail_id As integer
+    Dim ws_gl_data As Range, ws_gld_data As Range
+
+    'products variables
+    Dim rngProductList As Range, productRange As Range,proCostHisRange As Range
+    Dim productId As Integer,last_product_id As Integer
+    Dim lotsNumber As String, productCode As String, productName As String
+    Dim last_pro_cost_his As Long
+
+    'setting variables
+    Dim branchId As Integer, locationId As Integer, locationGroupId As Integer
+    Dim checkExistDb As Boolean
+    Dim databasePath As String, databaseFile As String
+
+    'VBA variables
     Dim messageAlertBox AS VbMsgBoxResult
-    Dim checkExistProductInvTotal,checkExistProductInvTotalDetail, checkExistItemInvGroupTotal,checkExistItemInvGroupTotalDetail,stockByDateInvGroupTotalDetail,stockAvailableInvGroupTotal As Integer
-    Dim invAdjCode, remark As String
 
     invAdjCode      = ActiveSheet.Range("adj_code").Value
     adjustDate      = ActiveSheet.Range("adj_date").Value 'Format(ActiveSheet.Range("adj_date").Value, "yyyy/mm/dd")
@@ -58,19 +70,10 @@ Public Sub SaveAdjustStock()
     refInvoice      = ActiveSheet.Range("adj_ref_invoice").Value
     checkRefStock   = ActiveSheet.Range("adj_check_ref_invoice").value
     invAdjMemo      = ActiveSheet.Range("adj_note").Value
-
     totalCostByItem = ActiveSheet.Range("adj_total_cost").Value
-    If (totalCostByItem <= 0) Then
-        MsgBox "Can't add service in Inventory Adjustment, please check item type."
-        Exit Sub
-    End If
 
-    If (ActiveSheet.Range("adj_branch").value <> "") Then 
-        branchId    = MID(ActiveSheet.Range("adj_branch").value,1,2)*1
-    Else
-        MsgBox "Branch is requied, try again."
-        Exit Sub
-    End If
+    If (totalCostByItem <= 0) Then MsgBox "Can't add service in Inventory Adjustment, please check item type.":Exit Sub
+    If (ActiveSheet.Range("adj_branch").value <> "") Then branchId = MID(ActiveSheet.Range("adj_branch").value,1,2)*1 Else MsgBox "Branch is requied, try again.":Exit Sub
 
     createdBy       = ActiveSheet.Range("adj_stock_creator").Value
     totalAdjQty     = ActiveSheet.Range("adj_total_qty").Value
@@ -78,54 +81,33 @@ Public Sub SaveAdjustStock()
     adjWeek         = ActiveSheet.Range("adj_week").Value
 
     If (ActiveSheet.Range("adj_date").Value <> "") Then 
-        adjMonth    = month(ActiveSheet.Range("adj_date").Value)
-        adjYear     = year(ActiveSheet.Range("adj_date").Value)
+        adjMonth = month(ActiveSheet.Range("adj_date").Value):adjYear = year(ActiveSheet.Range("adj_date").Value)
     Else
-        MsgBox "Inventory adjustment date is requied, try again."
-        Exit Sub
+        MsgBox "Inventory adjustment date is requied, try again.":Exit Sub
     End If
 
     statusAdjust    = ActiveSheet.Range("adj_status").value
     createdDate     = Format(Now(), "yyyy/mm/dd hh:mm:ss")
 
-    Dim activeWorkbook, wbDatabase As Workbook
-    Dim ws As Worksheet
-    Dim checkExistDb As Boolean
-    Dim ws_file_setting As Worksheet
-    Dim MyFSO As New FileSystemObject
-    Dim databasePath, databaseFile As String
-
-    Set activeWorkbook = Workbooks("index.xlsm")
-
-    messageAlertBox = MsgBox("Are you want to save this stock?", vbYesNoCancel  +  vbQuestion + vbDefaultButton1, "Inventory Adjustment (Add New)")
+    Set activeWorkbook  = Workbooks("index.xlsm")
+    messageAlertBox     = MsgBox("Are you want to save this stock?", vbYesNoCancel  +  vbQuestion + vbDefaultButton1, "Inventory Adjustment (Add New)")
 
     If (messageAlertBox = vbYes And checkDatabaseFile = TRUE) Then
-
         Set ws_file_setting = activeWorkbook.Sheets("FilesSetting")
         databasePath    = ws_file_setting.Range("database_path").Value
         databaseFile    = databasePath & "database_kscm.xlsm"
 
-        If (IsWorkbookOpen(CStr(databaseFile)) = FALSE) Then
-            Set wbDatabase = Workbooks.Open(databaseFile)  'add here the path of your text file
-        End If
-
+        If (IsWorkbookOpen(CStr(databaseFile)) = FALSE) Then Set wbDatabase = Workbooks.Open(databaseFile)  'add here the path of your text file
         Run resetAllFilter()
         Run resetWorkSheetsFilter()
     
-        If (checkRefStock = "exist") Then
-            MsgBoxW ("This invoice stock already saved.")
-            Exit Sub
-        End If
-
+        If (checkRefStock = "exist") Then MsgBoxW ("This invoice stock already saved."): Exit Sub
         If (statusAdjust = 2) Then
-            MsgBox "Inventory Adjustment already saved."
-            Exit Sub
+            MsgBox "Inventory Adjustment already saved.":Exit Sub
         ElseIf (statusAdjust = -1) Then
-            MsgBox "Can't be save, Inventory Adjustment status is edit"
-            Exit Sub
-        ElseIf (adjustDate = "" or locationGroupId = ""  Or invAdjCode = "") Then 
-            MsgBox "Please select require field, try again."
-            Exit Sub
+            MsgBox "Can't be save, Inventory Adjustment status is edit":Exit Sub
+        ElseIf IsEmpty(adjustDate) Or IsEmpty(locationGroupId) Or IsEmpty(invAdjCode) Then
+            MsgBox "Please select require field, try again.":Exit Sub
         End If
 
         totalCost = 0
@@ -253,25 +235,19 @@ Public Sub SaveAdjustStock()
 
                         qtyOnHandSmall  = 0
                         qtyOnHand       = 0
-                        If (smallUomVal > 0) Then
-                            bigQtyAdj  = FormatNumber(qtyAdjustSmall / smallUomVal, 9, , , vbTrue) ' bigQtyAdj  = bigQtyAdj /smallUomVal/ conversion
-                        End If
+                        bigQtyAdj       = IIF(smallUomVal > 0,FormatNumber(qtyAdjustSmall / smallUomVal, 9, , , vbTrue),0) ' bigQtyAdj  = bigQtyAdj /smallUomVal/ conversion
 
                         If (newUnitCost > 0) Then
-                            unitCost = newUnitCost
-                            totalCost = FormatNumber(bigQtyAdj * newUnitCost, 2, , , vbTrue)
+                            unitCost = newUnitCost:totalCost = FormatNumber(bigQtyAdj * newUnitCost, 2, , , vbTrue)
                         Else
-                            unitCost = costByUom
-                            totalCost = FormatNumber(bigQtyAdj * unitCostBigUom, 2, , , vbTrue)
+                            unitCost = costByUom:totalCost = FormatNumber(bigQtyAdj * unitCostBigUom, 2, , , vbTrue)
                         End If
 
                         unitCost    = FormatNumber(unitCost, 4, , , vbTrue)
                         newUnitCost = FormatNumber(newUnitCost, 4, , , vbTrue)
                         costByUom   = FormatNumber(costByUom, 4, , , vbTrue)
 
-                        If (qtyAdjustSmall < 0 ) Then 
-                            totalCost = totalCost * -1
-                        End If
+                        If (qtyAdjustSmall < 0 ) Then totalCost = totalCost * -1
 
                         'insert inventory adjustment detail
                         rngInventoryAdjDetail.Cells(invAdjDetailId, 1)   = invAdjDetailId 'id
@@ -279,12 +255,8 @@ Public Sub SaveAdjustStock()
                         rngInventoryAdjDetail.Cells(invAdjDetailId, 3)   = refInvoice 'ref invoice stock id
                         rngInventoryAdjDetail.Cells(invAdjDetailId, 4)   = adjustDate 'rngInventory date
                         rngInventoryAdjDetail.Cells(invAdjDetailId, 5)   = locationId 'location id
-                        rngInventoryAdjDetail.Cells(invAdjDetailId, 6)   = lotsNumber 'lots number
-                        If (expiredDate > 0) Then 
-                        rngInventoryAdjDetail.Cells(invAdjDetailId, 7)   = expiredDate 'expired date
-                        Else
-                        rngInventoryAdjDetail.Cells(invAdjDetailId, 7)   = "" 'expired date
-                        End If
+                        rngInventoryAdjDetail.Cells(invAdjDetailId, 6)   = IIF(Not IsEmpty(lotsNumber),lotsNumber,"") 'lots number
+                        rngInventoryAdjDetail.Cells(invAdjDetailId, 7)   = IIF(Not IsEmpty(expiredDate),expiredDate,"") 'expired date
                         rngInventoryAdjDetail.Cells(invAdjDetailId, 8)   = stockType 'created by
                         rngInventoryAdjDetail.Cells(invAdjDetailId, 9)   = productId 'item id
                         rngInventoryAdjDetail.Cells(invAdjDetailId, 10)  = productCode 'item code
@@ -358,7 +330,7 @@ Public Sub SaveAdjustStock()
                         End If
 
                         ws_gld_data.Cells(gld_adj_detail_id,19) = "ICS: Inventory adjustment for product # " & productCode & " " & productName 'memo
-                        ws_gld_data.Cells(gld_adj_detail_id,20) = customerId 'customer_id
+                        ws_gld_data.Cells(gld_adj_detail_id,20) = "" 'customer_id
                         ws_gld_data.Cells(gld_adj_detail_id,24) = 1 'class_id
                         ws_gld_data.Cells(gld_adj_detail_id,25) = 1 'is_active
                         ws_gld_data.Cells(gld_adj_detail_id,26) = adjWeek 'week
@@ -390,7 +362,7 @@ Public Sub SaveAdjustStock()
                         End If
 
                         ws_gld_data.Cells(gld_detail_id,19) = "ICS: Inventory adjustment for product # " & productCode & " " &  productName 'memo
-                        ws_gld_data.Cells(gld_detail_id,20) = customerId 'customer_id
+                        ws_gld_data.Cells(gld_detail_id,20) = "" 'customer_id
                         ws_gld_data.Cells(gld_detail_id,24) = 1 'class_id
                         ws_gld_data.Cells(gld_detail_id,25) = 1 'is_active
                         ws_gld_data.Cells(gld_detail_id,26) = adjWeek 'week
@@ -417,12 +389,8 @@ Public Sub SaveAdjustStock()
                         rngInventory.Cells(inventoryId, 20)  = unitCost 'Unit Cost
                         rngInventory.Cells(inventoryId, 21)  = 0 'Unit Price
                         rngInventory.Cells(inventoryId, 22)  = 1 'status
-                        rngInventory.Cells(inventoryId, 23)  = lotsNumber 'lots number
-                        If (expiredDate > 0) Then 
-                        rngInventory.Cells(inventoryId, 24)  = expiredDate 'expired date
-                        Else
-                        rngInventory.Cells(inventoryId, 24)  = "" 'expired date
-                        End If
+                        rngInventory.Cells(inventoryId, 23)  = IIF(Not IsEmpty(lotsNumber),lotsNumber,"") 'lots number
+                        rngInventory.Cells(inventoryId, 24)  = IIF(Not IsEmpty(expiredDate),expiredDate,"") 'expired date
                         rngInventory.Cells(inventoryId, 25)  = createdDate 'created date
                         rngInventory.Cells(inventoryId, 26)  = adjWeek 'week
                         rngInventory.Cells(inventoryId, 27)  = adjMonth 'month
@@ -449,7 +417,7 @@ Public Sub SaveAdjustStock()
                             qtyToOut     = 0
                             For i = 8 To LastRowInvGroupTotal
                                 ' update inventory total
-                                If ws_group_total.Cells(i,3).Value * 1 = productId * 1 And ws_group_total.Cells(i,6).Value = locationGroupId And ws_group_total.Cells(i,7).Value = locationId And ws_group_total.Cells(i,8).Value = lotNumber  And ws_group_total.Cells(i,9).Value = expiredDate Then
+                                If ws_group_total.Cells(i,3).Value * 1 = productId * 1 And ws_group_total.Cells(i,6).Value = locationGroupId And ws_group_total.Cells(i,7).Value = locationId And ws_group_total.Cells(i,8).Value = lotsNumber  And ws_group_total.Cells(i,9).Value = expiredDate Then
                                     ' debug.Print "***********************Update group total , productId=" & productId
                                     qtyInvAdj    = ws_group_total.Cells(i, 11) * 1
                                     qtySale      = ws_group_total.Cells(i, 12) * 1
@@ -471,22 +439,14 @@ Public Sub SaveAdjustStock()
                             Next i
                         Else
                             ' debug.Print "***********************insert new group total , productId=" & productId
-                            'insert New record inventory group total invGroupTotal  ' lotNumber,expiredDate
+                            'insert New record inventory group total invGroupTotal  ' lotsNumber,expiredDate
                             invGroupTotal.Cells(invGroupTotalId,1)   = productId 'product id 
                             invGroupTotal.Cells(invGroupTotalId,2)   = productCode 'product code
                             invGroupTotal.Cells(invGroupTotalId,3)   = productName 'product name
                             invGroupTotal.Cells(invGroupTotalId,4)   = locationGroupId 'location group id
                             invGroupTotal.Cells(invGroupTotalId,5)   = locationId 'location id
-                            If (lotNumber<> "") Then 
-                            invGroupTotal.Cells(invGroupTotalId,6)   = lotNumber 'lote number
-                            Else
-                            invGroupTotal.Cells(invGroupTotalId,6)   = "" 'lote number
-                            End If
-                            If (expiredDate >0) Then 
-                            invGroupTotal.Cells(invGroupTotalId,7)   = expiredDate 'expired date
-                            Else
-                            invGroupTotal.Cells(invGroupTotalId,7)   = "" 'expired date
-                            End If
+                            invGroupTotal.Cells(invGroupTotalId,6)   = IIF(Not IsEmpty(lotsNumber),lotsNumber,"") 'lote number
+                            invGroupTotal.Cells(invGroupTotalId,7)   = IIF(Not IsEmpty(expiredDate),expiredDate,"") 'expired date
                             invGroupTotal.Cells(invGroupTotalId,8)   = qtyAdjustSmall 'total qty ending
                             invGroupTotal.Cells(invGroupTotalId,9)   = qtyAdjustSmall 'total qty adjustment
                             invGroupTotal.Cells(invGroupTotalId,10)  = 0 'total qty sale
@@ -581,12 +541,8 @@ Public Sub SaveAdjustStock()
                             invTotal.Cells(invTotalId,1)   = productId 'product id 
                             invTotal.Cells(invTotalId,2)   = productCode 'product code
                             invTotal.Cells(invTotalId,3)   = productName 'product name
-                            invTotal.Cells(invTotalId,4)   = lotsNumber 'lots number
-                            If (expiredDate > 0) Then 
-                            invTotal.Cells(invTotalId,5)   = expiredDate 'expired date
-                            Else
-                            invTotal.Cells(invTotalId,5)   = "" 'expired date
-                            End If
+                            invTotal.Cells(invTotalId,4)   = IIF(Not IsEmpty(lotsNumber),lotsNumber,"") 'lots number
+                            invTotal.Cells(invTotalId,5)   = IIF(Not IsEmpty(expiredDate),expiredDate,"") 'expired date
                             invTotal.Cells(invTotalId,6)   = qtyAdjustSmall 'total qty ending
                             invTotal.Cells(invTotalId,7)   = qtyAdjustSmall 'total qty adjustment
                             invTotal.Cells(invTotalId,8)   = 0 'total qty sale
@@ -611,12 +567,8 @@ Public Sub SaveAdjustStock()
                             rangInvTotalDetail.Cells(invTotalDetailId,2)   = productCode 'product code
                             rangInvTotalDetail.Cells(invTotalDetailId,3)   = productName 'product name
                             rangInvTotalDetail.Cells(invTotalDetailId,4)   = locationId 'product name
-                            rangInvTotalDetail.Cells(invTotalDetailId,5)   = lotsNumber 'lots number
-                            If (expiredDate > 0) Then 
-                            rangInvTotalDetail.Cells(invTotalDetailId,6)   = expiredDate 'expired date
-                            Else
-                            rangInvTotalDetail.Cells(invTotalDetailId,6)   = "" 'expired date
-                            End If
+                            rangInvTotalDetail.Cells(invTotalDetailId,5)   = IIF(Not IsEmpty(lotsNumber),lotsNumber,"") 'lots number
+                            rangInvTotalDetail.Cells(invTotalDetailId,6)   = IIF(Not IsEmpty(expiredDate),expiredDate,"") 'expired date
                             rangInvTotalDetail.Cells(invTotalDetailId,7)   = adjustDate 'date
                             rangInvTotalDetail.Cells(invTotalDetailId,8)   = qtyAdjustSmall 'total adjustment
                             rangInvTotalDetail.Cells(invTotalDetailId,9)   = 0 'total sale invoice

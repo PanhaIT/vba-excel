@@ -43,79 +43,97 @@ End Sub
 
 Private Sub SavePurchaseBill()
     OnStart
-    Dim ws_gld, ws_gl,ws_product,ws_pro_cost_his As Worksheet
-    Dim defaultCost,newUnitCost,unitCostByUoM,discountAmount,discountPercent,unitPrice, totalCost, totalDeposit,totalDiscount,totalAmount,grandTotalAmount,unitCost,totalDisItem,disItem,totalVat As Double
-    Dim statusNote,vendorId,pbSheet,branchId,locationId,priceTypeId,discountTypeId As string
-    Dim vendorName,pbNote,pbWeek,pbMonth,pbYear,expenseTypeId,expenseType,branchName,msgSave As String
-    Dim conversion, qtyOrder,qtyOrderSmall,inv_valuation_id,statusPB, pbNo, indexColor, pb_id, pb_detail_id,pb_service_id, inventory_id, inv_total_detail_id, inventory_total_id,itemType As Integer
 
-    Dim qtyInvAdj,qtySale,qtySaleFree, qtyPb, qtyPr, qtySr, qtySrFree, qtyToIn, qtyToOut,stockIn,stockOut,totalQty,coaPurchaseVat,coaPurchaseService,gld_sid_id,gld_cogs_id,gld_inventory_id As Integer
-    Dim checkExistProductInvTotal,checkExistProductInvTotalDetail, checkExistItemInvGroupTotal,checkExistItemInvGroupTotalDetail,stockByDateInvGroupTotalDetail,stockAvailableInvGroupTotal ,paymentTermId, qtyStock, productId, qty, qtyFree,smallValUoM, vatPercent,vatSettingId,vatCal,chartAccIncome,gld_sales_dis_id As Integer
-    Dim purchaseRequestNo, refinvoiceCode ,productCode, productName, productUoM,pbCode As String
+    '***********************************Declaration variables'***********************************
 
-    Dim invGroupTotal,invTotalGroupDetail, item_row, range_pb, pb_data_r, range_inventory_total,ws_gld_data,ws_gl_data, range_inventory_valuation,productRange,proCostHisRange As Range
-    Dim i, j, a, b, LastRowInvTotal, lastRowInvTotalDetail  As Long
-    Dim LastRowInvGroupTotal,lastInvTotalGroupDetail, invGroupTotalId,invTotalGroupDetailId, gld_discount_id, coaPurchaseDiscount, netDays,last_product_id,last_pro_cost_his As Integer
-    Dim ws_pb, ws_pb_total, ws_pb_total_detail,ws_pb_valuaction,ws_group_total_detail,ws_group_total As Worksheet
-    Dim totalAmountItem,costOrder As Double
+    'workbook, worksheet vairables
+    Dim activeWorkbook As Workbook, wbDatabase As Workbook
+    Dim ws_pb As Worksheet, ws_pb_total As Worksheet, ws_pb_total_detail As Worksheet,ws_pb_valuaction As Worksheet,ws_group_total_detail As Worksheet,ws_group_total As Worksheet
+    Dim ws_gld As Worksheet, ws_gl As Worksheet, ws_product As Worksheet,ws_pro_cost_his As Worksheet
+    Dim ws_file_setting As Worksheet,ws_purchase_bill As Worksheet, ws_pb_service As Worksheet, ws_pb_detail As Worksheet
+
+    'loop variables
+    Dim i As Long, j As Long, a As Long, b As Long
+
+    'Date variables
+    Dim pbDate As Date, createdDate As Date,pbRefInvoiceDate As Date,pbNetDays As Date, expiredDate As Date
+
+    'purchase bill & purchase bill service variables
+    Dim statusNote As String,pbSheet As String, remark As String
+    Dim pbNote As String,expenseType As String
+    Dim pbWeek As Integer, pbMonth As Integer, pbYear As Integer, exchangeRate As Integer
+    Dim purchaseRequestNo, refInvoiceCode As String
+    Dim pb_service_id As Integer, indexColor As Integer, expenseTypeId As Integer
+
+    'purchase bill detail variables
+    Dim conversion As Integer, qtyOrder As Long, qtyOrderSmall As Long, statusPB As Integer, pbNo As Integer
+    Dim pb_id As Long, pb_detail_id As Long, itemType As Integer
+    Dim qtyStock As Long, qty As Long, qtyFree As Long, smallValUoM As Long
+    Dim item_row As Range, range_pb As Range, pb_data_r As Range
+    Dim checkExistProductInvTotal As Long, checkExistProductInvTotalDetail As Long, checkExistItemInvGroupTotal As Long, checkExistItemInvGroupTotalDetail As Long
+    Dim stockByDateInvGroupTotalDetail As Long, stockAvailableInvGroupTotal As Long
+
+    'purchase amount variables
+    Dim totalDeposit As Double, totalDiscount As Double, totalAmountItem As Double, costOrder As Double, grandTotalAmount As Double
+    Dim defaultCost As Double, newUnitCost As Double, unitCostByUoM As Double, discountAmount As Double, discountPercent As Double, unitPrice As Double, totalCost As Double
+    Dim unitCost As Double, totalDisItem As Double, disItem As Double, totalVat As Double, totalAmount As Double, totalBalance As Double
+
+    'inventory variables
+    Dim qtyInvAdj As Long, qtySale As Long, qtySaleFree As Long, qtyPb As Long, qtyPr As Long, qtySr As Long, qtyPos As Long, qtyPosFree As Long
+    Dim qtySrFree As Long, qtyToIn As Long, qtyToOut As Long, stockIn As Long, stockOut As Long, totalQty As Long
+    Dim LastRowInvGroupTotal As Long, lastInvTotalGroupDetail As Long, invGroupTotalId As Long,invTotalGroupDetailId As Long
+    Dim invGroupTotal As Range, invTotalGroupDetail As Range, range_inventory_total As Range, range_inventory_valuation As Range, inventory As Range, range_inventory_total_detail As Range
+    Dim inv_valuation_id As Long, inventory_id As Long, inv_total_detail_id As Long, inventory_total_id As Long
+    Dim LastRowInvTotal As Long, lastRowInvTotalDetail As Long
+
+    'general ledger variables
+    Dim ws_gld_data As Range, ws_gl_data As Range
+    Dim gld_sid_id As Long, gld_cogs_id As Long, gld_inventory_id As Long, gld_sales_dis_id As Long, gld_total_dis_id As Long, gld_total_vat_id As Long
+
+    'product variables
+    Dim priceTypeId As Integer, productUomId As Integer, last_product_id As Integer, last_pro_cost_his As Integer, productId As Integer
+    Dim productCode As String, productName As String, productUoM As String, pbCode As String, lotsNumber As String
+    Dim productRange As Range, proCostHisRange As Range, rngProductList As Range
+
+    'vendor variables
+    Dim vendorName As String,vendorId As Integer
+    
+    'chart of account variables
     Dim coaDefaultRange As Range
-    Dim productUomId As Integer
+    Dim chartAccIncome As Integer, coaPurchaseVat As Integer, coaPurchaseService As Integer, coaInventory As Integer,coaPayable As Integer, coaPurchaseDiscount As Integer, gld_discount_id As Integer
+    
+    'setting variables
+    Dim locationGroupId As Integer:locationGroupId = 1
+    Dim databasePath As String, databaseFile As String, branchName As String
+    Dim branchId As Integer, locationId As Integer, discountTypeId As Integer
+    Dim currencyId As Integer, netDays As Integer, paymentTermId As Integer, vatPercent As Integer, vatSettingId As Integer, vatCal As Integer
 
-    Dim pbDate, createdDate,pbRefInvoiceDate,pbNetDays As Date
+    'vba variables
     Dim answer As VbMsgBoxResult
-
-    Dim activeWorkbook, wbDatabase As Workbook
-    Dim checkExistDb As Boolean
-    Dim ws_file_setting,ws_purchase_bill,ws_pb_service As Worksheet
-    Dim MyFSO As New FileSystemObject
-    Dim databasePath, databaseFile, remark As String
+    Dim msgSave As String
 
     Set activeWorkbook = Workbooks("index.xlsm")
+    msgSave            = "Are you want to save this purchase bill?"
+    answer             = MsgBoxW(msgSave, vbYesNoCancel  +  vbQuestion + vbDefaultButton1, "Add Sales pb")
+    pbNo               = ActiveSheet.Range("pb_no").Value
+    pbCode             = ActiveSheet.Range("pb_code").Value
+    vendorId           = ActiveSheet.Range("pb_vendor_id").Value
+    'pbDate            = Format(ActiveSheet.Range("pb_date").Value, "dd/mm/yyyy")
+    branchId           = ActiveSheet.Range("pb_branch_id").Value
 
-    msgSave           = "Are you want to save this purchase bill?"
-    answer            = MsgBoxW(msgSave, vbYesNoCancel  +  vbQuestion + vbDefaultButton1, "Add Sales pb")
-    pbNo              = ActiveSheet.Range("pb_no").Value
-    pbCode            = ActiveSheet.Range("pb_code").Value
-    vendorId          = ActiveSheet.Range("pb_vendor_id").Value
-    'pbDate           = Format(ActiveSheet.Range("pb_date").Value, "dd/mm/yyyy")
-    branchId          = ActiveSheet.Range("pb_branch_id").Value
+    If (ActiveSheet.Range("pb_branch").Value <> "") Then  branchName = MID(ActiveSheet.Range("pb_branch").Value,5,100) Else MsgBox "Branch is requied, try again.":Exit Sub
 
-    If (ActiveSheet.Range("pb_branch").Value <> "") Then 
-    branchName        = MID(ActiveSheet.Range("pb_branch").Value,5,100)
-    Else
-        MsgBox "Branch is requied, try again."
-        Exit Sub
-    End If
-    
-    locationGroupId   = 1
-
-    If (ActiveSheet.Range("pb_location_id").Value <> "") Then 
-    locationId        = MID(ActiveSheet.Range("pb_location_id").Value,1,2) * 1
-    Else
-        MsgBox "Location is requied, try again."
-        Exit Sub
-    End If
+    If (ActiveSheet.Range("pb_location_id").Value <> "") Then locationId = MID(ActiveSheet.Range("pb_location_id").Value,1,2) * 1 Else MsgBox "Location is requied, try again.":Exit Sub
 
     purchaseRequestNo = ActiveSheet.Range("pb_purchase_request_no").Value
-    refinvoiceCode    = ActiveSheet.Range("pb_ref_invoice").Value
+    refInvoiceCode    = ActiveSheet.Range("pb_ref_invoice").Value
     pbDate            = ActiveSheet.Range("pb_date").Value
-
-    If (ActiveSheet.Range("pb_ref_invoice_date").Value <> "") Then 
-        pbRefInvoiceDate = ActiveSheet.Range("pb_ref_invoice_date").Value
-    Else
-        pbRefInvoiceDate = 0
-    End If
-
+    pbRefInvoiceDate  = IIF(ActiveSheet.Range("pb_ref_invoice_date").Value <> "",ActiveSheet.Range("pb_ref_invoice_date").Value,0)
     discountTypeId    = ActiveSheet.Range("pb_discount_id").Value
     discountAmount    = ActiveSheet.Range("pb_discount_amount").Value
     discountPercent   = ActiveSheet.Range("pb_discount_percent").Value
 
-    If (ActiveSheet.Range("pb_vendor").Value <> "") Then 
-        vendorName        = MID(ActiveSheet.Range("pb_vendor").Value,5,100)
-    Else
-        MsgBox "Vendor is requied, try again."
-        Exit Sub
-    End If
+    If (ActiveSheet.Range("pb_vendor").Value <> "") Then vendorName = MID(ActiveSheet.Range("pb_vendor").Value,5,100) Else MsgBox "Vendor is requied, try again.":Exit Sub
 
     pbNote            = ActiveSheet.Range("pb_note").Value
     paymentTermId     = ActiveSheet.Range("pb_payment_term_id").Value
@@ -125,20 +143,13 @@ Private Sub SavePurchaseBill()
         pbMonth       = month(ActiveSheet.Range("pb_date").Value)
         pbYear        = year(ActiveSheet.Range("pb_date").Value)
     Else
-        MsgBox "Purchase date is requied, try again."
-        Exit Sub
+        MsgBox "Purchase date is requied, try again.":Exit Sub
     End If
 
     pbWeek            = ActiveSheet.Range("pb_week").Value
     pbNetDays         = ActiveSheet.Range("pb_net_days").Value
     vatPercent        = ActiveSheet.Range("pb_vat_percent").Value
-
-    If (ActiveSheet.Range("pb_vat").Value <> "") Then 
-        vatSettingId   = MID(ActiveSheet.Range("pb_vat").Value,1,2)*1
-    Else
-        vatSettingId  = 1
-    End If
-
+    vatSettingId      = IIF(ActiveSheet.Range("pb_vat").Value <> "", MID(ActiveSheet.Range("pb_vat").Value,1,2)*1, 2)
     vatCal            = ActiveSheet.Range("pb_vat_cal_id").Value
     totalVat          = FormatNumber(ActiveSheet.Range("pb_total_vat").Value, 2, , , vbTrue)
 
@@ -147,33 +158,24 @@ Private Sub SavePurchaseBill()
     totalAmount       = FormatNumber(ActiveSheet.Range("pb_sub_total_amount").Value, 2, , , vbTrue)
     statusPB          = ActiveSheet.Range("pb_status").Value
     grandTotalAmount  = FormatNumber(ActiveSheet.Range("pb_total_amount").Value, 2, , , vbTrue)
-
+    
     Set coaDefaultRange = Sheets("ChartAccountDefault").Range("chart_account_default_list2")
-
     coaPurchaseDiscount = Application.VLookup("Purchase Discount", coaDefaultRange, 3, False)
     coaInventory        = Application.VLookup("Inventory Asset Account", coaDefaultRange, 3, False)
     coaPayable          = Application.VLookup("Accounts Payable", coaDefaultRange, 3, False)
     coaPurchaseVat      = Application.VLookup("Purchase VAT", coaDefaultRange, 3, False)
     coaPurchaseService  = Application.VLookup("Purchase Service", coaDefaultRange, 3, False)
-    
-    If (ActiveSheet.Range("pb_exchange_rate").Value >0) Then 
-        exchangeRate  = ActiveSheet.Range("pb_exchange_rate").Value
-    Else
-        exchangeRate  = 4000
-    End If
-   
+
+    exchangeRate = IIF(ActiveSheet.Range("pb_exchange_rate").Value > 0,ActiveSheet.Range("pb_exchange_rate").Value,4000)
     totalDeposit = 0
     totalBalance = FormatNumber(totalAmount + totalVat - (totalDiscount + totalDeposit), 2, , , vbTrue)
     
     If answer = vbYes And checkDatabaseFile = TRUE Then
         Set ws_file_setting = activeWorkbook.Sheets("FilesSetting")
-        databasePath = ws_file_setting.Range("database_path").Value
-        databaseFile = databasePath & "database_kscm.xlsm"
+        databasePath        = ws_file_setting.Range("database_path").Value
+        databaseFile        = databasePath & "database_kscm.xlsm"
 
-        If (IsWorkbookOpen(CStr(databaseFile)) = FALSE) Then
-            Set wbDatabase = Workbooks.Open(databaseFile)  'add here the path of your text file
-        End If
-
+        If (IsWorkbookOpen(CStr(databaseFile)) = FALSE) Then Set wbDatabase = Workbooks.Open(databaseFile)  'add here the path of your text file
         Run resetAllFilter()
         Run resetWorkSheetsFilter()
         
@@ -221,7 +223,7 @@ Private Sub SavePurchaseBill()
         statusPB = statusPB * 1
 
         If statusPB > 0 Then
-            If pbDate = "" Or pbDate = 0 Or vendorId = "" Or totalAmount = 0 Then
+            If IsEmpty(pbDate) Or IsEmpty(vendorId) Or totalAmount = 0 Then
                 MsgBox "Please Select require field, try again."
                 Exit Sub
             Else
@@ -247,28 +249,15 @@ Private Sub SavePurchaseBill()
                     gld_id               = ws_gld.Cells(Rows.Count, "C").End(xlUp).Row - 6
 
                     'insert sale pb
-                    If (totalVat<=0) Then 
-                        vatCal          = ""
-                        vatSettingId    = ""
-                        vatPercent      = 0
-                        coaPurchaseVat  = ""
-                    End If
+                    If (totalVat <= 0) Then vatCal = 0: vatSettingId = 0: vatPercent = 0: coaPurchaseVat = 0
 
                     pb_data_r.Cells(pb_id,1)  = pb_id 'id
                     pb_data_r.Cells(pb_id,2)  = pbCode 'pb no.
-                    pb_data_r.Cells(pb_id,3)  = pbDate 'pb date
-                    If (pbNetDays >=0 ) Then 
-                        pb_data_r.Cells(pb_id,4)  = DateAdd("d", pbNetDays, pbDate) 'due date
-                    Else
-                        pb_data_r.Cells(pb_id,4)  =  ""
-                    End If
+                    pb_data_r.Cells(pb_id,3)  = pbDate 'pb date 
+                    pb_data_r.Cells(pb_id,4)  = IIF(pbNetDays >=0, DateAdd("d", pbNetDays, pbDate),"") 'due date
                     pb_data_r.Cells(pb_id,5)  = purchaseRequestNo 'PR No. 
-                    pb_data_r.Cells(pb_id,6)  = refinvoiceCode 'Ref# Invoice
-                    If (pbRefInvoiceDate <> "" And pbRefInvoiceDate > 0) Then 
-                        pb_data_r.Cells(pb_id,7)  = pbRefInvoiceDate'Ref. Invoice Date
-                    Else
-                        pb_data_r.Cells(pb_id,7)  = "" 'Ref. Invoice Date
-                    End If
+                    pb_data_r.Cells(pb_id,6)  = refInvoiceCode 'Ref# Invoice
+                    pb_data_r.Cells(pb_id, 7) = IIF(Not IsEmpty(pbRefInvoiceDate), pbRefInvoiceDate, "") 'Ref. Invoice Date
                     pb_data_r.Cells(pb_id,8)  = "" 'Purchase Receive Result Id
                     pb_data_r.Cells(pb_id,9)  = 1 'company Id
                     pb_data_r.Cells(pb_id,10) = branchId 'branch id
@@ -280,10 +269,10 @@ Private Sub SavePurchaseBill()
                     pb_data_r.Cells(pb_id,16) = coaPayable 'chart account ap id
                     pb_data_r.Cells(pb_id,17) = currencyId 'currency id
                     pb_data_r.Cells(pb_id,18) = exchangeRate 'exhange rate
-                    pb_data_r.Cells(pb_id,19) = coaPurchaseVat 'Vat Chart Account Id
-                    pb_data_r.Cells(pb_id,20) = vatPercent 'Vat Percent
-                    pb_data_r.Cells(pb_id,21) = vatSettingId 'Vat Setting Id
-                    pb_data_r.Cells(pb_id,22) = vatCal 'Vat Cal
+                    pb_data_r.Cells(pb_id,19) = IIF(coaPurchaseVat = 0, "", coaPurchaseVat) 'Vat Chart Account Id
+                    pb_data_r.Cells(pb_id,20) = IIF(vatPercent = 0, "", vatPercent)  'Vat Percent
+                    pb_data_r.Cells(pb_id,21) = IIF(vatSettingId = 0, "", vatSettingId)  'Vat Setting Id
+                    pb_data_r.Cells(pb_id,22) = IIF(vatCal = 0, "", vatCal)  'Vat Cal
                     pb_data_r.Cells(pb_id,23) = discountAmount 'Dis Amount
                     pb_data_r.Cells(pb_id,24) = discountPercent 'Dis​​ Percent
                     pb_data_r.Cells(pb_id,25) = totalAmount 'Sub Total
@@ -393,7 +382,6 @@ Private Sub SavePurchaseBill()
                     For a = 1 To item_row.Rows.Count
                         If item_row.Cells(a,1) <> "" Then 'old condition => WorksheetFunction.Count(rng.Rows(a)) <> 0
                             itemType             = CInt(item_row.Cells(a,23)) '1 : product, 2:service
-                            conversion           = 1
                             productId            = item_row.Cells(a,1)
                             productCode          = item_row.Cells(a,3)
                             productName          = Application.VLookup(productId * 1, rngProductList, 6, False)
@@ -403,42 +391,29 @@ Private Sub SavePurchaseBill()
                             productUomId         = MID(item_row.Cells(a,8),1,3) * 1
                             lotsNumber           = item_row.Cells(a,9)
                             expiredDate          = item_row.Cells(a,10)
-
                             newUnitCost          = item_row.Cells(a,12)
                             unitCostByUoM        = item_row.Cells(a,13)
                             disItem              = item_row.Cells(a,15)
                             totalCost            = item_row.Cells(a,17)
                             remark               = item_row.Cells(a,18)
-                            If (item_row.Cells(a,19)>0) Then 
-                                conversion      = item_row.Cells(a,19)
-                            End If
+                            conversion           = IIF(item_row.Cells(a,19) > 0, item_row.Cells(a,19), 1)
                             smallValUoM          = item_row.Cells(a,20)
                             totalDisItem         = item_row.Cells(a,21)
                             defaultCost          = item_row.Cells(a,22)
                             
-
                             checkExistProductInvTotal          = item_row.Cells(a,24)
                             checkExistProductInvTotalDetail    = item_row.Cells(a,25)
-
-                            ' debug.Print "checkExistProductInvTotal=" & checkExistProductInvTotal & " ,checkExistProductInvTotalDetail=" & checkExistProductInvTotal
                             checkExistItemInvGroupTotal        = item_row.Cells(a,26)
                             checkExistItemInvGroupTotalDetail  = item_row.Cells(a,27)
-
                             stockByDateInvGroupTotalDetail     = item_row.Cells(a,28)
                             stockAvailableInvGroupTotal        = item_row.Cells(a,29)
 
-                            If (newUnitCost>0) Then 
-                                unitCost = newUnitCost
-                            Else
-                                unitCost = unitCostByUoM
-                            End If
-
+                            unitCost         = IIF(newUnitCost>0,newUnitCost, unitCostByUoM)
                             totalAmountItem  = FormatNumber(totalCost + totalDisItem, 2, , , vbTrue)
                             qtyOrder         = (qty + qtyFree) / conversion '(qty + qtyFree) / smallValUoM / conversion
                             qtyOrderSmall    = (qty + qtyFree) * (smallValUoM / conversion)
                             costOrder        = FormatNumber((totalCost / (qty + qtyFree)), 2, , , vbTrue) 
                             unitCost         = FormatNumber(unitCost, 4, , , vbTrue)
-                            ' unitCostByUoM    = FormatNumber(unitCostByUoM, 2, , , vbTrue)
                             totalCost        = FormatNumber(totalCost, 2, , , vbTrue)
 
                             'insert pb detail
@@ -446,7 +421,6 @@ Private Sub SavePurchaseBill()
                             If (itemType = 1) Then 'type = 1 (product)
                                 'Updaet product cost
                                 last_product_id      = ws_product.Cells(Rows.Count, "C").End(xlUp).Row
-
                                 Set proCostHisRange  = ws_pro_cost_his.Range("C8:L8")
                                 last_pro_cost_his    = ws_pro_cost_his.Cells(Rows.Count,"C").End(xlUp).Row - 6
 
@@ -499,12 +473,8 @@ Private Sub SavePurchaseBill()
                                 range_pb.Cells(pb_detail_id, 20)  = unitCost 'unit cost
                                 range_pb.Cells(pb_detail_id, 21)  = totalDisItem 'Total Dis Item
                                 range_pb.Cells(pb_detail_id, 22)  = totalCost 'total cost
-                                range_pb.Cells(pb_detail_id, 23)  = lotsNumber 'Lote Number
-                                If (expiredDate > 0) Then 
-                                range_pb.Cells(pb_detail_id, 24)  = expiredDate 'Expired date
-                                Else
-                                range_pb.Cells(pb_detail_id, 24)  = "" 'Expired date
-                                End If
+                                range_pb.Cells(pb_detail_id, 23)  = IIF(Not IsEmpty(lotsNumber),lotsNumber,"") 'lote number
+                                range_pb.Cells(pb_detail_id, 24)  = IIF(Not IsEmpty(expiredDate),expiredDate,"") 'Expired date
                                 range_pb.Cells(pb_detail_id, 25)  = remark 'Note
                                 range_pb.Cells(pb_detail_id, 26)  = 1 'status
                                 range_pb.Cells(pb_detail_id, 27)  = pbWeek 'week
@@ -611,12 +581,8 @@ Private Sub SavePurchaseBill()
                                 inventory.Cells(inventory_id, 20)  = unitCost 'Unit Cost 
                                 inventory.Cells(inventory_id, 21)  = 0 'Unit Price
                                 inventory.Cells(inventory_id, 22)  = 1 'status
-                                inventory.Cells(inventory_id, 23)  = lotsNumber 'Lots Number, 
-                                If (expiredDate > 0) Then 
-                                inventory.Cells(inventory_id, 24)  = expiredDate 'Expired Date
-                                Else 
-                                inventory.Cells(inventory_id, 24)  = "" 'Expired Date
-                                End If
+                                inventory.Cells(inventory_id, 23)  = IIF(Not IsEmpty(lotsNumber),lotsNumber,"") 'lote number 
+                                inventory.Cells(inventory_id, 24)  = IIF(Not IsEmpty(expiredDate),expiredDate,"") 'Expired date
                                 inventory.Cells(inventory_id, 25)  = createdDate 'created date
                                 inventory.Cells(inventory_id, 26)  = pbWeek 'week
                                 inventory.Cells(inventory_id, 27)  = pbMonth 'month
@@ -668,16 +634,8 @@ Private Sub SavePurchaseBill()
                                     invGroupTotal.Cells(invGroupTotalId,3)   = productName 'product name
                                     invGroupTotal.Cells(invGroupTotalId,4)   = locationGroupId 'location group id
                                     invGroupTotal.Cells(invGroupTotalId,5)   = locationId 'location id
-                                    If (lotsNumber<> "") Then 
-                                    invGroupTotal.Cells(invGroupTotalId,6)   = lotsNumber 'lote number
-                                    Else
-                                    invGroupTotal.Cells(invGroupTotalId,6)   = "" 'lote number
-                                    End If
-                                    If (expiredDate >0) Then 
-                                    invGroupTotal.Cells(invGroupTotalId,7)   = expiredDate 'expired date
-                                    Else
-                                    invGroupTotal.Cells(invGroupTotalId,7)   = "" 'expired date
-                                    End If
+                                    invGroupTotal.Cells(invGroupTotalId,6)   = IIF(Not IsEmpty(lotsNumber),lotsNumber,"") 'lote number
+                                    invGroupTotal.Cells(invGroupTotalId,7)   = IIF(Not IsEmpty(expiredDate),expiredDate,"") 'Expired date
                                     invGroupTotal.Cells(invGroupTotalId,8)   = qtyOrderSmall 'total qty ending
                                     invGroupTotal.Cells(invGroupTotalId,9)   = 0 'total qty adjustment
                                     invGroupTotal.Cells(invGroupTotalId,10)  = 0 'total qty sale
@@ -695,7 +653,6 @@ Private Sub SavePurchaseBill()
                                 Set invTotalGroupDetail  = ws_group_total_detail.Range("C8:Q8")
                                 invTotalGroupDetailId    = ws_group_total_detail.Cells(Rows.Count, "C").End(xlUp).Row - 6
                                 lastInvTotalGroupDetail  = ws_group_total_detail.Cells(Rows.Count, "C").End(xlUp).Row
-                                ' debug.Print "checkExistItemInvGroupTotalDetail=" & checkExistItemInvGroupTotalDetail & ",lastInvTotalGroupDetail=" & lastInvTotalGroupDetail
                                 If checkExistItemInvGroupTotalDetail > 0  Then
                                     For j = 8 To lastInvTotalGroupDetail
                                         If (ws_group_total_detail.Cells(j,3).Value * 1 = productId * 1 And ws_group_total_detail.Cells(j,6).Value * 1 = locationGroupId And ws_group_total_detail.Cells(j,7).Value * 1 = locationId And ws_group_total_detail.Cells(j,8).Value = pbDate) Then
@@ -728,7 +685,6 @@ Private Sub SavePurchaseBill()
                                 Set range_inventory_total  = ws_pb_total.Range("C8:T8")
                                 inventory_total_id         = ws_pb_total.Cells(Rows.Count, "C").End(xlUp).Row - 6
                                 LastRowInvTotal            = ws_pb_total.Cells(Rows.Count, "C").End(xlUp).Row
-                                ' debug.print "checkExistProductInvTotal=" & checkExistProductInvTotal
                                 If checkExistProductInvTotal > 0 Then
                                     qtyInvAdj    = 0
                                     qtySale      = 0
@@ -772,12 +728,8 @@ Private Sub SavePurchaseBill()
                                     range_inventory_total.Cells(inventory_total_id,1)   = productId 'product id 
                                     range_inventory_total.Cells(inventory_total_id,2)   = productCode 'product code
                                     range_inventory_total.Cells(inventory_total_id,3)   = productName 'product name
-                                    range_inventory_total.Cells(inventory_total_id,4)   = lotsNumber 'lots number
-                                    If (expiredDate > 0) Then 
-                                    range_inventory_total.Cells(inventory_total_id,5)   = expiredDate 'expired date
-                                    Else
-                                    range_inventory_total.Cells(inventory_total_id,5)   = "" 'expired date
-                                    End If
+                                    range_inventory_total.Cells(inventory_total_id,4)   = IIF(Not IsEmpty(lotsNumber),lotsNumber,"") 'lote number
+                                    range_inventory_total.Cells(inventory_total_id,5)   = IIF(Not IsEmpty(expiredDate),expiredDate,"") 'Expired date
                                     range_inventory_total.Cells(inventory_total_id,6)   = qtyOrderSmall 'total qty ending
                                     range_inventory_total.Cells(inventory_total_id,7)   = 0 'total qty adjustment
                                     range_inventory_total.Cells(inventory_total_id,8)   = 0 'total qty sale
@@ -814,12 +766,8 @@ Private Sub SavePurchaseBill()
                                     range_inventory_total_detail.Cells(inv_total_detail_id,2)   = productCode 'product code
                                     range_inventory_total_detail.Cells(inv_total_detail_id,3)   = productName 'product name
                                     range_inventory_total_detail.Cells(inv_total_detail_id,4)   = locationId 'location id
-                                    range_inventory_total_detail.Cells(inv_total_detail_id,5)   = lotsNumber 'lots number
-                                    If (expiredDate > 0) Then 
-                                    range_inventory_total_detail.Cells(inv_total_detail_id,6)   = expiredDate 'expired date
-                                    Else
-                                    range_inventory_total_detail.Cells(inv_total_detail_id,6)   = "" 'expired date
-                                    End If
+                                    range_inventory_total_detail.Cells(inv_total_detail_id,5)   = IIF(Not IsEmpty(lotsNumber),lotsNumber,"") 'lote number
+                                    range_inventory_total_detail.Cells(inv_total_detail_id,6)   = IIF(Not IsEmpty(expiredDate),expiredDate,"") 'Expired date
                                     range_inventory_total_detail.Cells(inv_total_detail_id,5)   = "" 'lots number
                                     range_inventory_total_detail.Cells(inv_total_detail_id,6)   = "" 'expired date
                                     range_inventory_total_detail.Cells(inv_total_detail_id,7)   = pbDate 'date

@@ -20,21 +20,13 @@ Attribute VB_Exposed = False
 #End If
 
 Public WithEvents mForm             As MSForms.UserForm
-Attribute mForm.VB_VarHelpID = -1
 Public WithEvents mPage             As MSForms.MultiPage
-Attribute mPage.VB_VarHelpID = -1
 Public WithEvents mFrame            As MSForms.Frame
-Attribute mFrame.VB_VarHelpID = -1
 
 Public WithEvents headerFrame       As MSForms.Frame
-Attribute headerFrame.VB_VarHelpID = -1
 Public WithEvents headerLabel       As MSForms.Label
-Attribute headerLabel.VB_VarHelpID = -1
 Public WithEvents RowBack           As MSForms.Label
-Attribute RowBack.VB_VarHelpID = -1
-
 Public WithEvents tData             As MSForms.Label
-Attribute tData.VB_VarHelpID = -1
 
 Public this                         As New clsOrders '#########
 Public thisCol                      As New Collection

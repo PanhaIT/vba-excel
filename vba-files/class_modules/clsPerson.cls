@@ -20,44 +20,25 @@ Attribute VB_Exposed = False
 #End If
 
 Public WithEvents mForm             As MSForms.UserForm
-Attribute mForm.VB_VarHelpID = -1
 Public WithEvents mPage             As MSForms.MultiPage
-Attribute mPage.VB_VarHelpID = -1
 Public WithEvents mFrame            As MSForms.Frame
-Attribute mFrame.VB_VarHelpID = -1
 Public WithEvents actionFrame       As MSForms.Frame
-Attribute actionFrame.VB_VarHelpID = -1
 Public WithEvents pageFrame         As MSForms.Frame
-Attribute pageFrame.VB_VarHelpID = -1
 Public WithEvents TotalPageLabel    As MSForms.label
-Attribute TotalPageLabel.VB_VarHelpID = -1
 
 Public WithEvents headerFrame       As MSForms.Frame
-Attribute headerFrame.VB_VarHelpID = -1
 Public WithEvents headerLabel       As MSForms.label
-Attribute headerLabel.VB_VarHelpID = -1
-Public WithEvents sortIcon       As MSForms.label
-Attribute sortIcon.VB_VarHelpID = -1
-Public WithEvents HeadBackLabel       As MSForms.label
-Attribute HeadBackLabel.VB_VarHelpID = -1
+Public WithEvents sortIcon          As MSForms.label
+Public WithEvents HeadBackLabel     As MSForms.label
 
 Public WithEvents tData             As MSForms.label
-Attribute tData.VB_VarHelpID = -1
 Public WithEvents RowBack           As MSForms.label
-Attribute RowBack.VB_VarHelpID = -1
 Public WithEvents ActionButton      As MSForms.label
-Attribute ActionButton.VB_VarHelpID = -1
-
-Public WithEvents actionLabelIconEdit      As MSForms.label
-Attribute actionLabelIconEdit.VB_VarHelpID = -1
-
-Public WithEvents actionLabelIconDelete      As MSForms.label
-Attribute actionLabelIconDelete.VB_VarHelpID = -1
+Public WithEvents actionLabelIconEdit    As MSForms.label
+Public WithEvents actionLabelIconDelete  As MSForms.label
 
 Public WithEvents ActionLabel        As MSForms.label
-Attribute ActionLabel.VB_VarHelpID = -1
 Public WithEvents actionRowBack      As MSForms.label
-Attribute actionRowBack.VB_VarHelpID = -1
 
 Public this                         As New clsPerson '#########
 Public thisCol                      As New Collection

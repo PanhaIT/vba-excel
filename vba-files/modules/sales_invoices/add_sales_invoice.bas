@@ -3,44 +3,78 @@ Option Explicit
 
 Private Sub SaveSaleInvoice()
     OnStart
-    Dim ws_gld, ws_gl,ws_invoice_data, ws_add_inv,ws_inv_service As Worksheet
-    Dim unitPrice, newUnitPrice,unitCostByUom,unitPriceBigUom, totalPrice, totalDeposit,totalDiscount,totalAmount,grandTotalAmount,unitCostBigUom,totalDisItem,disItem,totalVat As Double
-    Dim statusNote,customerId,invoiceSheet,branchId,locationId,priceTypeId,discountTypeId,saleId,saleName As string
-    Dim customerName,salesInvoiceNote,invoiceWeek,invoiceMonth,invoiceYear,expenseTypeId,expenseType,branchName,msgSave As String
-    Dim conversion, qtyOrder,qtyOrderSmall,invValId,statusInvoice, invoiceNo,taxInvoiceCode, indexColor, invDetailId, inventoryId, invTotalDetailId, invTotalId,itemType,invoiceType As Integer
-
-    Dim qtyInvAdj, qtySale, qtySaleFree, qtyPb, qtyPr, qtySr, qtySrFree, qtyToIn, qtyToOut,stockIn,stockOut,totalQty,coaSalesVat,gld_sid_id,gld_cogs_id,gld_inventory_id As Integer
-    Dim paymentTermId, qtyStock, productId, qty, qtyFree,convertion,smallValUom, checkExistItemInvTotal, checkExistItemInvTotalDetail,vatPercent,vatSettingId,vatCal,coaSaleIncome,gld_sales_dis_id As Integer
-    Dim productCode, productName, productUoM,invoiceCode,lotsNumber As String
-
-    Dim rngProductList, item_row, rd_g, si_data_r, invTotal,ws_gld_data,ws_gl_data, invValuation As Range
-    Dim i, j, a, b, LastRowInvTotal, lastRowInvTotalDetail  As Long
-    Dim invTotalGroupDetail,invGroupTotal, ws_inv, ws_invTotal, ws_inv_total_detail,ws_invVal,ws_group_total_detail,ws_group_total As Worksheet
-    Dim gld_discount_id,lastInvTotalGroupDetailId, LastRowInvGroupTotal, invTotalGroupDetailId,invGroupTotalId, checkExistItemInvGroupTotal,checkExistItemInvGroupTotalDetail,stockByDateInvGroupTotalDetail,stockAvailableInvGroupTotal As Integer
-    Dim coaDefaultRange As Range
-    Dim coaSaleDiscount,last_row_deposit, last_row_vat, last_row_total_dis As Integer
-    Dim totalCost, totalPriceBeforDis As Double
-    Dim  invId As Long
-    
-    Dim invoiceDate, createdDate,expiredDate As Date
-    Dim confirmBoxAlert As VbMsgBoxResult
+    'variable workbook,worksheet
+    Dim wbActive As Workbook, wbDatabase As Workbook
     Dim dataInputPath As String
+    Dim ws_inv_detail As Worksheet, ws_product As Worksheet, ws_file_setting As Worksheet, ws_gld As Worksheet, ws_gl As Worksheet, ws_invoice_data As Worksheet, ws_add_inv As Worksheet, ws_inv_service As Worksheet
+    Dim ws_inv As Worksheet, ws_invTotal As Worksheet, ws_inv_total_detail As Worksheet, ws_invVal  As Worksheet, ws_group_total_detail As Worksheet, ws_group_total As Worksheet
     
+    'variable for loop
+    Dim i As Long, j As Long, a As Long, b As Long, k As Long
+
+    'variable for sales invoice data
+    Dim si_data_r As Range,coaDefaultRange As Range
+    Dim currencyId As Integer,exchangeRate As Integer
+    Dim invoiceDate As Date,createdDate As Date,expiredDate As Date
+    Dim salesInvoiceNote As String,invoiceWeek As integer,invoiceMonth As integer,invoiceYear As integer,branchName As String,msgSave As String, remark As String
+    Dim statusInvoice As integer, invoiceNo As integer,taxInvoiceCode As String, indexColor As integer,invoiceType As integer
+    Dim statusNote As string,invoiceSheet As string,branchId As Integer,priceTypeId As Integer,discountTypeId As Integer,saleId As Integer,saleName As string
+    Dim coaReceivable As Integer,coaSaleDiscount As Integer,coaSaleIncome As Integer,coaSalesVat As Integer,coaSalesService As Integer
+    Dim totalCost As Double, totalPriceBeforDis As Double
+    Dim vatPercent As Integer,vatSettingId As Integer,vatCal As Integer
+    Dim last_row_deposit As Long, last_row_vat As Long, last_row_total_dis As Long,invServiceId As Long
+
+    'variable for invoice amount
+    Dim unitPriceByUom As Double, unitPrice As Double, newUnitPrice As Double, unitCostByUom As Double, unitPriceBigUom As Double, totalPrice As Double, totalBalance As Double
+    Dim totalDeposit As Double,totalDiscount As Double,totalAmount As Double,grandTotalAmount As Double,unitCostBigUom As Double,totalDisItem As Double,disItem As Double,totalVat As Double
+
+    'variable for sales invoice detail
+    Dim conversion As Long, qtyOrder As Long, qtyOrderSmall As Long, invDetailId As Long, itemType As Long
+    Dim qtyStock As Long, productId As Long, qty As Long, qtyFree As Long, convertion As Long, smallValUom As Long
+
+    'variable for product information
+    Dim productCode, productName, productUoM,invoiceCode,lotsNumber As String
+    Dim rngProductList As Range
+
+    'variable for general ledger, general ledger detail
+    Dim expenseTypeId As String, expenseType As String
+    Dim gld_sales_dis_id As Long, gld_discount_id As Long
+    Dim rd_g As Range
+
+    'variable for inventory
+    Dim invGroupTotal As Range,invTotalGroupDetail As Range
+    Dim gld_sid_id As Long, gld_cogs_id As Long, gld_inventory_id  As Long, LastRowInvTotal As Long, lastRowInvTotalDetail As Long
+    Dim qtyPosFree As Long, qtyInvAdj As Long,qtyPos As Long, tyInvAdj As Long, qtySale As Long, qtySaleFree As Long, qtyPb As Long, qtyPr As Long, qtySr As Long, qtySrFree As Long, qtyToIn As Long, qtyToOut As Long,stockIn As Long,stockOut As Long,totalQty As Long
+    Dim inventoryId As Long, invTotalDetailId As Long, invTotalId As Long, invId As Long,invValId As Long
+    Dim invTotalDetail As Range, item_row As Range, invTotal As Range, ws_gld_data As Range, ws_gl_data As Range, invValuation As Range,inventory AS Range
+    Dim checkExistItemInvTotal As Integer, checkExistItemInvTotalDetail As Integer, checkExistItemInvGroupTotal As Integer,checkExistItemInvGroupTotalDetail As Integer,stockByDateInvGroupTotalDetail As Integer,stockAvailableInvGroupTotal As Integer
+    Dim lastInvTotalGroupDetailId As Long, LastRowInvGroupTotal As Long, invTotalGroupDetailId As Long, invGroupTotalId As Long
+    
+    'variable customer information
+    Dim customerId As Integer
+    Dim customerName As String
+
+    'setting variable
+    Dim paymentTermId As Integer
+    Dim locationId As Integer, locationGroupId As Integer
+
+    'vba variable
+    Dim confirmBoxAlert As VbMsgBoxResult
+    Dim MyFSO As New FileSystemObject
+
+    'database variable
+    Dim databasePath As String, databaseFile As String
+
+    Set wbActive      = Workbooks("index.xlsm")
     msgSave           = "Are you want to save this invoice"
     confirmBoxAlert   = MsgBoxW(msgSave, vbYesNoCancel  +  vbQuestion + vbDefaultButton1, "Add Sales Invoice")
-    'taxInvoiceCode   = ActiveSheet.Range("invoice_tax_code").Value
     invoiceNo         = ActiveSheet.Range("invoice_no").Value
     invoiceCode       = ActiveSheet.Range("invoice_code").Value
     customerId        = ActiveSheet.Range("invoice_customer_id").Value
     invoiceDate       = ActiveSheet.Range("invoice_date").Value 'Format(ActiveSheet.Range("invoice_date").Value, "dd/mm/yyyy")
     branchId          = ActiveSheet.Range("invoice_branch_id").Value
     
-    If (ActiveSheet.Range("invoice_branch").Value <> "") Then 
-        branchName        = MID(ActiveSheet.Range("invoice_branch").Value,5,100)
-    Else
-        MsgBox "Branch is requied, try again."
-        Exit Sub
-    End If
+    If (ActiveSheet.Range("invoice_branch").Value <> "") Then branchName = MID(ActiveSheet.Range("invoice_branch").Value,5,100) Else MsgBox "Branch is requied, try again.":Exit Sub
 
     locationGroupId   = ActiveSheet.Range("invoice_location_group_id").Value
     locationId        = ActiveSheet.Range("invoice_location_id").Value
@@ -48,18 +82,8 @@ Private Sub SaveSaleInvoice()
     discountTypeId    = ActiveSheet.Range("invoice_discount_id").Value
     saleId            = ActiveSheet.Range("invoice_seller_id").Value
 
-    If (ActiveSheet.Range("invoice_seller").Value <> "") Then 
-        saleName      = MID(ActiveSheet.Range("invoice_seller").Value,5,100)
-    Else
-        saleName      = "General"
-    End If
-    
-    If (ActiveSheet.Range("invoice_customer").Value <> "") Then 
-        customerName      = MID(ActiveSheet.Range("invoice_customer").Value,6,100)
-    Else
-        MsgBox "Customer is requied, try again."
-        Exit Sub
-    End If
+    If (ActiveSheet.Range("invoice_seller").Value <> "") Then saleName = MID(ActiveSheet.Range("invoice_seller").Value,5,100) Else saleName = "General"
+    If (ActiveSheet.Range("invoice_customer").Value <> "") Then customerName = MID(ActiveSheet.Range("invoice_customer").Value,6,100) Else MsgBox "Customer is requied, try again.":Exit Sub
 
     salesInvoiceNote  = ActiveSheet.Range("invoice_note").Value
     invoiceType       = ActiveSheet.Range("invoice_type_id").Value
@@ -70,19 +94,14 @@ Private Sub SaveSaleInvoice()
         invoiceMonth  = month(ActiveSheet.Range("invoice_date").Value)
         invoiceYear   = year(ActiveSheet.Range("invoice_date").Value)
     Else
-        MsgBox "Invoice date is requied, try again."
-        Exit Sub
+        MsgBox "Invoice date is requied, try again.":Exit Sub
     End If
 
     invoiceWeek       = ActiveSheet.Range("invoice_week").Value
     createdDate       = Format(Now(), "yyyy/mm/dd hh:mm:ss")
 
     vatPercent        = ActiveSheet.Range("invoice_vat_percent").Value
-    If (ActiveSheet.Range("invoice_vat").Value <> "") Then 
-        vatSettingId  = MID(ActiveSheet.Range("invoice_vat").Value,1,2)*1
-    Else
-        vatSettingId  = 1
-    End If
+    If (ActiveSheet.Range("invoice_vat").Value <> "") Then  vatSettingId  = MID(ActiveSheet.Range("invoice_vat").Value,1,2)*1 Else vatSettingId = 1
     
     vatCal            = ActiveSheet.Range("invoice_vat_cal_id").Value
     totalVat          = FormatNumber(ActiveSheet.Range("invoice_total_vat").Value, 2, , , vbTrue)
@@ -100,38 +119,26 @@ Private Sub SaveSaleInvoice()
     coaSalesVat         = Application.VLookup("Sales VAT", coaDefaultRange, 3, False)
     coaSalesService     = Application.VLookup("Service Account", coaDefaultRange, 3, False)
 
-    If (ActiveSheet.Range("invoice_exchange_rate").Value >0) Then 
-        exchangeRate  = ActiveSheet.Range("invoice_exchange_rate").Value
-    Else
-        exchangeRate  = 4000
-    End If
+    If (ActiveSheet.Range("invoice_exchange_rate").Value >0) Then exchangeRate = ActiveSheet.Range("invoice_exchange_rate").Value Else exchangeRate = 4000
+
     totalDeposit      = 0
     totalBalance      = totalAmount + totalVat - (totalDiscount + totalDeposit)
     totalBalance      = FormatNumber(totalBalance, 2, , , vbTrue)
 
-    Dim activeWorkbook, wbDatabase As Workbook
-    Dim ws_product, ws_file_setting As Worksheet
-    Dim MyFSO As New FileSystemObject
-    Dim databasePath, databaseFile As String
-
-    Set activeWorkbook = Workbooks("index.xlsm")
-    Set ws_add_inv     = activeWorkbook.Sheets("AddInvoice")
-    Set ws_product     = activeWorkbook.Sheets("ProductList")
+    Set ws_add_inv     = wbActive.Sheets("AddInvoice")
+    Set ws_product     = wbActive.Sheets("ProductList")
     Set rngProductList = ws_product.Range("C8:AA" & ws_product.Cells(Rows.Count,"C").End(xlUp).Row)
 
     If confirmBoxAlert = vbYes And checkDatabaseFile = TRUE  Then
 
-        Set ws_file_setting = activeWorkbook.Sheets("FilesSetting")
+        Set ws_file_setting = wbActive.Sheets("FilesSetting")
         databasePath        = ws_file_setting.Range("database_path").Value
         databaseFile        = databasePath & "database_kscm.xlsm"
         dataInputPath       = ws_file_setting.Range("data_input_path").value
 
         Dim check_access As Integer
         check_access = 0 
-        If (IsWorkbookOpen(CStr(databaseFile)) = FALSE) Then
-            Set wbDatabase = Workbooks.Open(databaseFile)  'add here the path of your text file
-            check_access = 1
-        End If
+        If (IsWorkbookOpen(CStr(databaseFile)) = FALSE) Then Set wbDatabase = Workbooks.Open(databaseFile):check_access = 1
 
         If (check_access = 1) Then
             Run resetAllFilter()
@@ -159,15 +166,15 @@ Private Sub SaveSaleInvoice()
             statusInvoice = statusInvoice * 1
 
             If statusInvoice > 0 Then
-                If invoiceDate = "" Or priceTypeId = "" Or customerId = "" Or totalAmount = 0 Then
-                    MsgBox "Please Select require field, try again."
-                    Exit Sub
+                If invoiceDate = 0 Or priceTypeId = 0 Or customerId = 0 Or totalAmount = 0 Then
+                    MsgBox "Please Select require field, try again.":Exit Sub
                 Else
                     Dim access As Integer
                     access = 0
                     If totalAmount > 0 Then
                         '***Start save date To sales invoice data***
                         Dim gl_id,gld_id As Integer
+                       
                         Set ws_invoice_data        = wbDatabase.Sheets("SaleInvoiceData")
                         Set ws_inv_detail          = wbDatabase.Sheets("SalesByItemData")
                         Set ws_inv_service         = wbDatabase.Sheets("SalesByServiceData")
@@ -191,7 +198,7 @@ Private Sub SaveSaleInvoice()
                         invDetailId          = ws_inv_detail.Cells(Rows.Count, "C").End(xlUp).Row - 6
                         invServiceId         = ws_inv_service.Cells(Rows.Count, "C").End(xlUp).Row - 6
 
-                        Set item_row         = activeWorkbook.Sheets("AddInvoice").Range("I8:AM87")
+                        Set item_row         = wbActive.Sheets("AddInvoice").Range("I8:AM87")
 
                         Set ws_gl_data       = ws_gl.Range("C8:Al8")
                         gl_id                = ws_gl.Cells(Rows.Count, "C").End(xlUp).Row - 6 'gl = general ledger
@@ -205,31 +212,24 @@ Private Sub SaveSaleInvoice()
                         m = 1
                         For k = 1 To ws_invoice_data.Cells(Rows.Count, "C").End(xlUp).Row - 7
                             If (si_data_r.Cells(k,28) > 0 And si_data_r.Cells(k,4) < invoiceDate) Then
-                                If (si_data_r.Cells(k,2) <> si_data_r.Cells(k+1,2))  Then
-                                    m = m + 1
-                                End If
+                                If (si_data_r.Cells(k,2) <> si_data_r.Cells(k+1,2)) Then m = m + 1
                             End If
                         Next k
   
                         Dim rngInvoiceType As Range
                         Dim invPrefix As String
-                        Set rngInvoiceType = activeWorkbook.Sheets("Setting").Range("invoice_type_list")
+                        Set rngInvoiceType = wbActive.Sheets("Setting").Range("invoice_type_list")
                         invPrefix          = Application.Vlookup(CInt(invoiceType), rngInvoiceType,3, False)
                         taxInvoiceCode     = invPrefix & Mid(invoiceYear,3,4) & "-" & PadStr(m + 54, 4, "0", xlHAlignRight) 'generate tax invoice code
 
                         ' m=0
                         ' taxInvoiceCode = ""
-                        activeWorkbook.Sheets("AddInvoice").Range("invoice_tax_no").Value   = m
-                        activeWorkbook.Sheets("AddInvoice").Range("invoice_tax_code").Value = taxInvoiceCode
+                        wbActive.Sheets("AddInvoice").Range("invoice_tax_no").Value   = m
+                        wbActive.Sheets("AddInvoice").Range("invoice_tax_code").Value = taxInvoiceCode
                         '*************End run tax invoice code******************
 
                         'insert sale invoice
-                        If (totalVat<=0) Then 
-                            vatCal          = ""
-                            vatSettingId    = ""
-                            vatPercent      = 0
-                            coaSalesVat   = ""
-                        End If
+                        If (totalVat<=0) Then vatCal=0:vatSettingId=0:vatPercent=0:coaSalesVat=0
 
                         si_data_r.Cells(invId,1)  = invId 'id
                         si_data_r.Cells(invId,2)  = taxInvoiceCode 'tax invoice no.
@@ -249,10 +249,10 @@ Private Sub SaveSaleInvoice()
                         si_data_r.Cells(invId,16) = saleName 'sale name
                         si_data_r.Cells(invId,17) = customerName 'customer name
                         si_data_r.Cells(invId,18) = exchangeRate 'exhange rate
-                        si_data_r.Cells(invId,19) = coaSalesVat 'Vat Chart Account Id
-                        si_data_r.Cells(invId,20) = vatPercent 'Vat Percent
-                        si_data_r.Cells(invId,21) = vatSettingId 'Vat Setting Id
-                        si_data_r.Cells(invId,22) = vatCal '  Vat Cal
+                        si_data_r.Cells(invId,19) = IIF(coaSalesVat=0,"",coaSalesVat) 'Vat Chart Account Id
+                        si_data_r.Cells(invId,20) = IIF(vatPercent=0,"",vatPercent) 'Vat Percent
+                        si_data_r.Cells(invId,21) = IIF(vatSettingId=0,"",vatSettingId) 'Vat Setting Id
+                        si_data_r.Cells(invId,22) = IIF(vatCal=0,"",vatCal) '  Vat Cal
                         si_data_r.Cells(invId,23) = totalAmount 'total amount
                         si_data_r.Cells(invId,24) = totalVat 'total vat
                         si_data_r.Cells(invId,25) = totalDiscount 'total discount
@@ -264,7 +264,7 @@ Private Sub SaveSaleInvoice()
                         si_data_r.Cells(invId,31) = invoiceWeek 'week
                         si_data_r.Cells(invId,32) = invoiceMonth 'month
                         si_data_r.Cells(invId,33) = invoiceYear 'year
-                        Call setStatusColor(si_data_r.Cells(invId,28))
+                        Call setStatusColor(si_data_r.Cells(invId,28),wbActive)
                         '***End save date To sales invoice data***
 
                         'insert general ledger
@@ -380,15 +380,9 @@ Private Sub SaveSaleInvoice()
 
                         For a = 1 To item_row.Rows.Count
                             If (item_row.Cells(a,1) <> "") Then
-                                conversion          = 1
                                 productId           = item_row.Cells(a,1)
                                 productCode         = item_row.Cells(a,3)
-                                If (productId > 0) Then 
-                                    productName         = Application.VLookup(productId * 1, rngProductList, 6, False) 'MID(Split(item_row.Cells(a,5),"#")(0),7,100)
-                                Else
-                                    productName         = ""
-                                End If
-                                
+                                productName         = IIF(productId > 0,Application.VLookup(productId * 1, rngProductList, 6, False),"")
                                 qty                 = item_row.Cells(a, 6) * 1
                                 qtyFree             = item_row.Cells(a, 7) * 1
                                 productUoM          = item_row.Cells(a,8)
@@ -396,23 +390,17 @@ Private Sub SaveSaleInvoice()
                                 expiredDate         = item_row.Cells(a,10)
                                 newUnitPrice        = item_row.Cells(a,12)
                                 unitPriceByUom      = item_row.Cells(a,13)
-                                disItem             = FormatNumber(item_row.Cells(a,15), 2, , , vbTrue)
+                                disItem             = CDec(item_row.Cells(a,15))
                                 totalPrice          = FormatNumber(item_row.Cells(a,17), 2, , , vbTrue)
                                 remark              = item_row.Cells(a,18)
-                                If (item_row.Cells(a,19)>0) Then
-                                    conversion      = item_row.Cells(a,19)
-                                End If
+                                conversion          = IIF(item_row.Cells(a,19)>0,item_row.Cells(a,19),1)
                                 smallValUom         = item_row.Cells(a,20)
                                 totalDisItem        = FormatNumber(item_row.Cells(a,21), 2, , , vbTrue)
                                 unitCostByUom       = FormatNumber(item_row.Cells(a,22), 4, , , vbTrue)
                                 ' unitCostBigUom      = Format(item_row.Cells(a,23),"0.00")
                                 unitPriceBigUom     = FormatNumber(item_row.Cells(a,24), 4, , , vbTrue)
 
-                                If (newUnitPrice > 0 ) Then 
-                                    unitPrice = FormatNumber(newUnitPrice, 4, , , vbTrue)
-                                Else
-                                    unitPrice = FormatNumber(unitPriceByUom, 4, , , vbTrue)
-                                End If
+                                If (newUnitPrice > 0 ) Then  unitPrice = FormatNumber(newUnitPrice, 4, , , vbTrue) Else unitPrice = FormatNumber(unitPriceByUom, 4, , , vbTrue)
 
                                 itemType            = CInt(item_row.Cells(a,25)) '1 : product, 2:service
 
@@ -453,11 +441,7 @@ Private Sub SaveSaleInvoice()
                                     rd_g.Cells(invDetailId, 18)  = unitPrice 'unit price
                                     rd_g.Cells(invDetailId, 19)  = totalPrice 'total price
                                     rd_g.Cells(invDetailId, 20)  = lotsNumber 'lot number
-                                    If (expiredDate > 0) Then 
-                                    rd_g.Cells(invDetailId, 21)  = expiredDate 'expired date
-                                    Else
-                                    rd_g.Cells(invDetailId, 21)  = "" 'expired date
-                                    End If
+                                    rd_g.Cells(invDetailId, 21)  = IIF(expiredDate > 0, expiredDate, "") 'expired date
                                     rd_g.Cells(invDetailId, 22)  = remark 'remark
                                     rd_g.Cells(invDetailId, 23)  = invoiceWeek 'week
                                     rd_g.Cells(invDetailId, 24)  = invoiceMonth 'month
@@ -617,12 +601,8 @@ Private Sub SaveSaleInvoice()
                                     inventory.Cells(inventoryId, 20)  = unitCostByUom 'Unit Cost 
                                     inventory.Cells(inventoryId, 21)  = unitPrice 'Unit Price
                                     inventory.Cells(inventoryId, 22)  = 1 'status
-                                    inventory.Cells(inventoryId, 23)  = lotsNumber 'Lots Number, 
-                                    If (expiredDate > 0) Then 
-                                    inventory.Cells(inventoryId, 24)  = expiredDate 'Expired Date
-                                    Else
-                                    inventory.Cells(inventoryId, 24)  = "" 'Expired Date
-                                    End If
+                                    inventory.Cells(inventoryId, 23)  = IIF(lotsNumber <> "", lotsNumber, "") 'Lots Number, 
+                                    inventory.Cells(inventoryId, 24)  = IIF(expiredDate > 0, expiredDate, "") 'expired date
                                     inventory.Cells(inventoryId, 25)  = createdDate 'created date
                                     inventory.Cells(inventoryId, 26)  = invoiceWeek 'week
                                     inventory.Cells(inventoryId, 27)  = invoiceMonth 'month
@@ -679,16 +659,8 @@ Private Sub SaveSaleInvoice()
                                         invGroupTotal.Cells(invGroupTotalId,3)   = productName 'product name
                                         invGroupTotal.Cells(invGroupTotalId,4)   = locationGroupId 'location group id
                                         invGroupTotal.Cells(invGroupTotalId,5)   = locationId 'location id
-                                        If (lotsNumber<> "") Then 
-                                        invGroupTotal.Cells(invGroupTotalId,6)   = lotsNumber 'lote number
-                                        Else
-                                        invGroupTotal.Cells(invGroupTotalId,6)   = "" 'lote number
-                                        End If
-                                        If (expiredDate >0) Then 
-                                        invGroupTotal.Cells(invGroupTotalId,7)   = expiredDate 'expired date
-                                        Else
-                                        invGroupTotal.Cells(invGroupTotalId,7)   = "" 'expired date
-                                        End If
+                                        invGroupTotal.Cells(invGroupTotalId,6)   = IIF(lotsNumber <> "", lotsNumber, "") 'Lots Number, 
+                                        invGroupTotal.Cells(invGroupTotalId,7)   = IIF(expiredDate > 0, expiredDate, "") 'expired date
                                         invGroupTotal.Cells(invGroupTotalId,8)   = qtyOrderSmall * -1'total qty ending
                                         invGroupTotal.Cells(invGroupTotalId,9)   = 0 'total qty adjustment
                                         invGroupTotal.Cells(invGroupTotalId,10)  = (qty + qtyFree) * (smallValUom / conversion) 'total qty sale
@@ -788,12 +760,8 @@ Private Sub SaveSaleInvoice()
                                         invTotal.Cells(invTotalId,1)   = productId 'product id 
                                         invTotal.Cells(invTotalId,2)   = productCode 'product code
                                         invTotal.Cells(invTotalId,3)   = productName 'product name
-                                        invTotal.Cells(invTotalId,4)   = lotsNumber 'lot number
-                                        If (expiredDate > 0) Then 
-                                        invTotal.Cells(invTotalId,5)   = expiredDate 'expired date
-                                        Else
-                                        invTotal.Cells(invTotalId,5)   = "" 'expired date
-                                        End If
+                                        invTotal.Cells(invTotalId,4)   = IIF(lotsNumber <> "", lotsNumber, "") 'Lots Number, 
+                                        invTotal.Cells(invTotalId,5)   = IIF(expiredDate > 0, expiredDate, "") 'expired date
                                         invTotal.Cells(invTotalId,6)   = qtyOrderSmall * -1'total qty ending
                                         invTotal.Cells(invTotalId,7)   = 0 'total qty adjustment
                                         invTotal.Cells(invTotalId,8)   = qty * (smallValUom / conversion) 'total qty sale
@@ -832,16 +800,8 @@ Private Sub SaveSaleInvoice()
                                         invTotalDetail.Cells(invTotalDetailId,2)   = productCode 'product code
                                         invTotalDetail.Cells(invTotalDetailId,3)   = productName 'product name
                                         invTotalDetail.Cells(invTotalDetailId,4)   = locationId 'location id
-                                        If (lotsNumber<> "") Then 
-                                        invTotalDetail.Cells(invTotalDetailId,5)   = lotsNumber 'lots number
-                                        Else
-                                        invTotalDetail.Cells(invTotalDetailId,5)   = "" 'lots number
-                                        End If
-                                        If (expiredDate >0) Then 
-                                        invTotalDetail.Cells(invTotalDetailId,6)   = expiredDate 'expired date
-                                        Else
-                                        invTotalDetail.Cells(invTotalDetailId,6)   = "" 'expired date
-                                        End If
+                                        invTotalDetail.Cells(invTotalDetailId,5)   = IIF(lotsNumber <> "", lotsNumber, "") 'Lots Number, 
+                                        invTotalDetail.Cells(invTotalDetailId,6)   = IIF(expiredDate > 0, expiredDate, "") 'expired date
                                         invTotalDetail.Cells(invTotalDetailId,7)   = invoiceDate 'date
                                         invTotalDetail.Cells(invTotalDetailId,8)   = 0 'total adjustment
                                         invTotalDetail.Cells(invTotalDetailId,9)   = qtyOrderSmall 'total sale invoice
@@ -936,7 +896,7 @@ Private Sub SaveSaleInvoice()
                         access = 1
                     End If
 
-                    Call resetCellValue(activeWorkbook.Sheets("AddInvoice"))
+                    Call resetCellValue(wbActive.Sheets("AddInvoice"))
                     ws_invoice_data.Select
                     invId = ws_invoice_data.Cells(Rows.Count, "C").End(xlUp).Row
                     ws_invoice_data.Range("C" & invId & ":" & "AI" & invId).Select 'Select New insert invoice row
@@ -953,7 +913,7 @@ Private Sub SaveSaleInvoice()
     End If
 End Sub
 
-Private Function setStatusColor(rngInvoice As Range)
+Private Function setStatusColor(rngInvoice As Range,wbActive AS Workbook)
     Dim iset As IconSetCondition
 
     ' rngInvoice.Select
@@ -962,7 +922,7 @@ Private Function setStatusColor(rngInvoice As Range)
 
     'Select the traffic lights iconset
     With iset
-        .IconSet = ActiveWorkbook.IconSets(xl4TrafficLights)
+        .IconSet = wbActive.IconSets(xl4TrafficLights)
         .ReverseOrder = False
         .ShowIconOnly = True
     End With

@@ -287,7 +287,7 @@ Private Sub saveFormAutoInvoice()
     Dim invoiceDate As Date
 
     Set activeWorkbook = Workbooks("index.xlsm")
-    If IsNumeric(Me.total_amount.Value) Then targetAmount = CDec(Me.total_amount.Value) Else MsgBox "Please enter a valid number.", vbExclamation
+    If IsNumeric(Me.total_amount.Value) Then targetAmount = CDec(Me.total_amount.Value) Else MsgBox "Please enter a valid target amount.", vbExclamation:Exit Sub
 
     With Me
         priceTypeId       = CLng(Mid(.invoice_price_type, 1, 2))
@@ -300,8 +300,12 @@ Private Sub saveFormAutoInvoice()
     End With
 
     selectedPgroup = Me.getSelectedItems() 'get selected product group
-    Call generateAutoItemsInvoice(targetAmount,branchId,locationGroupId,locationId,invoiceDate,priceTypeId,selectedPgroup,activeWorkbook) 'call function from sales_invoices/auto_add_invoice.bas
-
-    resetField
-    Hide
+    If (targetAmount > 0 And Not IsEmpty(selectedPgroup)) Then
+        ' resetField
+        Hide
+        Call generateAutoItemsInvoice(targetAmount,branchId,locationGroupId,locationId,invoiceDate,priceTypeId,selectedPgroup,activeWorkbook) 'call function from sales_invoices/auto_add_invoice.bas
+    Else
+        MsgBoxW "Please check target amount and product group again."
+        Exit Sub
+    End If
 End Sub
