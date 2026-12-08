@@ -125,39 +125,38 @@ Private Sub SavePurchaseBill()
 
     If (ActiveSheet.Range("pb_location_id").Value <> "") Then locationId = MID(ActiveSheet.Range("pb_location_id").Value,1,2) * 1 Else MsgBox "Location is requied, try again.":Exit Sub
 
-    purchaseRequestNo = ActiveSheet.Range("pb_purchase_request_no").Value
-    refInvoiceCode    = ActiveSheet.Range("pb_ref_invoice").Value
-    pbDate            = ActiveSheet.Range("pb_date").Value
-    pbRefInvoiceDate  = IIF(ActiveSheet.Range("pb_ref_invoice_date").Value <> "",ActiveSheet.Range("pb_ref_invoice_date").Value,0)
-    discountTypeId    = ActiveSheet.Range("pb_discount_id").Value
-    discountAmount    = ActiveSheet.Range("pb_discount_amount").Value
-    discountPercent   = ActiveSheet.Range("pb_discount_percent").Value
+    purchaseRequestNo   = ActiveSheet.Range("pb_purchase_request_no").Value
+    refInvoiceCode      = ActiveSheet.Range("pb_ref_invoice").Value
+    pbDate              = ActiveSheet.Range("pb_date").Value
+    pbRefInvoiceDate    = IIF(ActiveSheet.Range("pb_ref_invoice_date").Value <> "",ActiveSheet.Range("pb_ref_invoice_date").Value,0)
+    discountTypeId      = ActiveSheet.Range("pb_discount_id").Value
+    discountAmount      = ActiveSheet.Range("pb_discount_amount").Value
+    discountPercent     = ActiveSheet.Range("pb_discount_percent").Value
 
     If (ActiveSheet.Range("pb_vendor").Value <> "") Then vendorName = MID(ActiveSheet.Range("pb_vendor").Value,5,100) Else MsgBox "Vendor is requied, try again.":Exit Sub
 
-    pbNote            = ActiveSheet.Range("pb_note").Value
-    paymentTermId     = ActiveSheet.Range("pb_payment_term_id").Value
-    currencyId        = ActiveSheet.Range("pb_currency_id").Value
+    pbNote              = ActiveSheet.Range("pb_note").Value
+    paymentTermId       = ActiveSheet.Range("pb_payment_term_id").Value
+    currencyId          = ActiveSheet.Range("pb_currency_id").Value
 
     If (ActiveSheet.Range("pb_date").Value >0) Then 
-        pbMonth       = month(ActiveSheet.Range("pb_date").Value)
-        pbYear        = year(ActiveSheet.Range("pb_date").Value)
+        pbMonth = month(ActiveSheet.Range("pb_date").Value):pbYear = year(ActiveSheet.Range("pb_date").Value)
     Else
         MsgBox "Purchase date is requied, try again.":Exit Sub
     End If
 
-    pbWeek            = ActiveSheet.Range("pb_week").Value
-    pbNetDays         = ActiveSheet.Range("pb_net_days").Value
-    vatPercent        = ActiveSheet.Range("pb_vat_percent").Value
-    vatSettingId      = IIF(ActiveSheet.Range("pb_vat").Value <> "", MID(ActiveSheet.Range("pb_vat").Value,1,2)*1, 2)
-    vatCal            = ActiveSheet.Range("pb_vat_cal_id").Value
-    totalVat          = FormatNumber(ActiveSheet.Range("pb_total_vat").Value, 2, , , vbTrue)
+    pbWeek              = ActiveSheet.Range("pb_week").Value
+    pbNetDays           = ActiveSheet.Range("pb_net_days").Value
+    vatPercent          = ActiveSheet.Range("pb_vat_percent").Value
+    vatSettingId        = IIF(ActiveSheet.Range("pb_vat").Value <> "", MID(ActiveSheet.Range("pb_vat").Value,1,2)*1, 2)
+    vatCal              = ActiveSheet.Range("pb_vat_cal_id").Value
+    totalVat            = FormatNumber(ActiveSheet.Range("pb_total_vat").Value, 2, , , vbTrue)
 
-    totalDeposit      = FormatNumber(ActiveSheet.Range("pb_deposit").Value, 2, , , vbTrue)
-    totalDiscount     = FormatNumber(ActiveSheet.Range("pb_discount").Value, 2, , , vbTrue)
-    totalAmount       = FormatNumber(ActiveSheet.Range("pb_sub_total_amount").Value, 2, , , vbTrue)
-    statusPB          = ActiveSheet.Range("pb_status").Value
-    grandTotalAmount  = FormatNumber(ActiveSheet.Range("pb_total_amount").Value, 2, , , vbTrue)
+    totalDeposit        = FormatNumber(ActiveSheet.Range("pb_deposit").Value, 2, , , vbTrue)
+    totalDiscount       = FormatNumber(ActiveSheet.Range("pb_discount").Value, 2, , , vbTrue)
+    totalAmount         = FormatNumber(ActiveSheet.Range("pb_sub_total_amount").Value, 2, , , vbTrue)
+    statusPB            = ActiveSheet.Range("pb_status").Value
+    grandTotalAmount    = FormatNumber(ActiveSheet.Range("pb_total_amount").Value, 2, , , vbTrue)
     
     Set coaDefaultRange = Sheets("ChartAccountDefault").Range("chart_account_default_list2")
     coaPurchaseDiscount = Application.VLookup("Purchase Discount", coaDefaultRange, 3, False)
@@ -166,9 +165,9 @@ Private Sub SavePurchaseBill()
     coaPurchaseVat      = Application.VLookup("Purchase VAT", coaDefaultRange, 3, False)
     coaPurchaseService  = Application.VLookup("Purchase Service", coaDefaultRange, 3, False)
 
-    exchangeRate = IIF(ActiveSheet.Range("pb_exchange_rate").Value > 0,ActiveSheet.Range("pb_exchange_rate").Value,4000)
-    totalDeposit = 0
-    totalBalance = FormatNumber(totalAmount + totalVat - (totalDiscount + totalDeposit), 2, , , vbTrue)
+    exchangeRate        = IIF(ActiveSheet.Range("pb_exchange_rate").Value > 0,ActiveSheet.Range("pb_exchange_rate").Value,4000)
+    totalDeposit        = 0
+    totalBalance        = FormatNumber(totalAmount + totalVat - (totalDiscount + totalDeposit), 2, , , vbTrue)
     
     If answer = vbYes And checkDatabaseFile = TRUE Then
         Set ws_file_setting = activeWorkbook.Sheets("FilesSetting")
@@ -198,7 +197,6 @@ Private Sub SavePurchaseBill()
         Set ws_group_total_detail = wbDatabase.Sheets(locationGroupId & "_group_total_details")
 
         Set ws_pb_valuaction    = wbDatabase.Sheets("InventoryValuation")
-
         createdDate             = Format(Now(), "yyyy/mm/dd hh:mm:ss")
         
         'Sales pb Status=> -1 = Edit, 1  = issue, 2  = fulfilled ,3  = partial

@@ -48,24 +48,60 @@ End Sub
 
 Public Sub AddQuotation()
     OnStart
-    Dim ws_quot_data, ws_add_quote,ws_quot,ws_quot_service As Worksheet
-    Dim unitPrice, newUnitPrice,unitCostByUom,unitPriceBigUom, totalPrice, totalDeposit,totalDiscount,totalAmount,grandTotalAmount,unitCostBigUom,totalDisItem,disItem,totalVat As Double
-    Dim quotStatusNote,customerId,quotSheet,branchId,locationId,priceTypeId,discountTypeId,saleId,saleName As string
-    Dim customerName,salesquotNote,quotWeek,quotMonth,quotYear,branchName,msgSave As String
-    Dim conversion, qtyOrder,qtyOrderSmall,quotStatus, quotNo, quotDetailId,itemType As Integer
+    '*************declaration variables*************
+    'workbook,worksheet variables
+    Dim activeWorkbook As Workbook, wbDatabase As Workbook
+    Dim ws_product As Worksheet, ws_file_setting As Worksheet, ws_quot_detail As Worksheet
+    Dim ws_quot_data As Worksheet, ws_add_quote As Worksheet, ws_quot As Worksheet, ws_quot_service As Worksheet
 
-    Dim quotServiceId, productId, qty, qtyFree,convertion,smallValUom,vatPercent,vatSettingId,vatCal As Integer
-    Dim productCode, productName, productUoM,quotCode, lotsNumber As String
+    'loop variables
+    Dim i As Long, j As Long, a As Long, b As Long
 
-    Dim item_row, quotDetailData, quotData, invTotal,ws_gld_data,ws_gl_data, invValuation As Range
-    Dim i, j, a, b As Long
+    'date variables
+    Dim quotDate As Date, createdDate As Date, expiredDate As Date, approveDate As Date
+
+    'quotation variables
+    Dim salesquotNote As String, msgSave As String
+    Dim quotServiceId As Long, isApprove As Integer, isClose As Integer, discountPercent As Integer
+    Dim quotId As Long, quotStatus As Long, quotNo As Long
+    Dim approvedBy As String, quotServiceType As String
+    Dim quotWeek As Integer, quotMonth As Integer, quotYear As Integer
+    Dim quotStatusNote As string, quotSheet As string, remark As String
+
+    'quotation details and service variables
+    Dim qtyOrder As Long, qtyOrderSmall As Long, quotDetailId As Long, itemType As Long, qty As Long, qtyFree As Long
+    Dim conversion As Integer, smallValUom As Integer, vatPercent As Integer, vatSettingId As Integer, vatCal As Integer
+    Dim item_row As Range , quotDetailData As Range , quotData As Range 
+
+    'quotation amount variables
+    Dim exchangeRate As Integer
+    Dim totalCost As Double, totalPriceBeforDis As Double, discountAmount As Double, totalBalance As Double, unitPriceByUom As Double
+    Dim unitPrice As Double, newUnitPrice As Double, unitCostByUom As Double, unitPriceBigUom As Double, totalPrice As Double, totalDeposit As Double
+    Dim totalDiscount As Double, totalAmount As Double, grandTotalAmount As Double, unitCostBigUom As Double, totalDisItem As Double, disItem As Double, totalVat As Double
+
+    'customer variables
+    Dim customerId As Integer
+    Dim customerName As String
+
+    'chart of account variables
     Dim coaDefaultRange As Range
-    Dim totalCost, totalPriceBeforDis,discountAmount As Double
-    Dim quotId As Long
-    Dim quotDate, createdDate,expiredDate,approveDate As Date
+    Dim coaSaleDiscount As Integer
+
+    'products variables
+    Dim productCode As String, productName As String, productUoM As String, quotCode As String, rngProductList As Range, lotsNumber As String
+    Dim productId As Integer
+
+    'settings variables
+    Dim branchId As Long, locationId As Long, locationGroupId As Long, priceTypeId As Long, discountTypeId As Long, saleId As Long
+    Dim saleName As String, databasePath As String, databaseFile As String, branchName As String
+    Dim dataInputPath As String
+    Dim shipTo As String, shipTel As String
+    Dim currencyId As Integer
+    Dim companyId As Integer:companyId=1
+    Dim createdBy As String
+
+    'vab variables
     Dim confirmBoxAlert As VbMsgBoxResult
-    Dim approvedBy, dataInputPath,quotServiceType As String
-    Dim isApprove,isClose,coaSaleDiscount,discountPercent As Integer
 
     msgSave           = "Are you want to save this quotation"
     confirmBoxAlert   = MsgBoxW(msgSave, vbYesNoCancel  +  vbQuestion + vbDefaultButton1, "Add Sales quot")
@@ -75,13 +111,9 @@ Public Sub AddQuotation()
     quotDate          = ActiveSheet.Range("quot_date").Value 'Format(ActiveSheet.Range("quot_date").Value, "dd/mm/yyyy")
     branchId          = ActiveSheet.Range("quot_branch_id").Value
     quotServiceType   = ActiveSheet.Range("quot_service_type").Value 'quot_service_type_id = chart account id
+    createdBy         = ActiveSheet.Range("quot_seller").Value
 
-    If (ActiveSheet.Range("quot_branch").Value <> "") Then 
-        branchName        = MID(ActiveSheet.Range("quot_branch").Value,5,100)
-    Else
-        MsgBox "Branch is requied, try again."
-        Exit Sub
-    End If
+    If (ActiveSheet.Range("quot_branch").Value <> "") Then branchName = MID(ActiveSheet.Range("quot_branch").Value,5,100) Else MsgBox "Branch is requied, try again.":Exit Sub
 
     locationGroupId   = ActiveSheet.Range("quot_location_group_id").Value
     locationId        = ActiveSheet.Range("quot_location_id").Value
@@ -90,40 +122,24 @@ Public Sub AddQuotation()
     saleId            = ActiveSheet.Range("quot_seller_id").Value
     shipTo            = ActiveSheet.Range("quot_ship_to").value
     shipTel           = ActiveSheet.Range("quot_ship_telephone").value
+    saleName          = IIF(ActiveSheet.Range("quot_seller").Value <> "",MID(ActiveSheet.Range("quot_seller").Value,5,100),"General")
 
-    If (ActiveSheet.Range("quot_seller").Value <> "") Then 
-        saleName      = MID(ActiveSheet.Range("quot_seller").Value,5,100)
-    Else
-        saleName      = "General"
-    End If
-
-    If (ActiveSheet.Range("quot_customer").Value <> "") Then 
-        customerName      = MID(ActiveSheet.Range("quot_customer").Value,6,100)
-    Else
-        MsgBox "Customer is requied, try again."
-        Exit Sub
-    End If
+    If (ActiveSheet.Range("quot_customer").Value <> "") Then customerName = MID(ActiveSheet.Range("quot_customer").Value,6,100) Else MsgBox "Customer is requied, try again.":Exit Sub
 
     salesquotNote  = ActiveSheet.Range("quot_note").Value
     currencyId     = ActiveSheet.Range("quot_currency_id").Value
 
     If (ActiveSheet.Range("quot_date").Value > 0) Then 
-        quotMonth  = month(ActiveSheet.Range("quot_date").Value)
-        quotYear   = year(ActiveSheet.Range("quot_date").Value)
+        quotMonth  = month(ActiveSheet.Range("quot_date").Value):quotYear = year(ActiveSheet.Range("quot_date").Value)
     Else
-        MsgBox "quot date is requied, try again."
-        Exit Sub
+        MsgBox "quot date is requied, try again.":Exit Sub
     End If
 
     quotWeek          = ActiveSheet.Range("quot_week").Value
     createdDate       = Format(Now(), "yyyy/mm/dd hh:mm:ss")
 
     vatPercent        = ActiveSheet.Range("quot_vat_percent").Value
-    If (ActiveSheet.Range("quot_vat").Value <> "") Then 
-        vatSettingId  = MID(ActiveSheet.Range("quot_vat").Value,1,2)*1
-    Else
-        vatSettingId  = 1
-    End If
+    vatSettingId      = IIF(ActiveSheet.Range("quot_vat").Value <> "",MID(ActiveSheet.Range("quot_vat").Value,1,2)*1,1)
     vatCal            = ActiveSheet.Range("quot_vat_cal_id").Value
     totalVat          = FormatNumber(ActiveSheet.Range("quot_total_vat").Value, 2, , , vbTrue)
 
@@ -150,23 +166,14 @@ Public Sub AddQuotation()
         discountPercent = 0
     End If
 
-    If (ActiveSheet.Range("quot_exchange_rate").Value > 0) Then 
-        exchangeRate  = ActiveSheet.Range("quot_exchange_rate").Value
-    Else
-        exchangeRate  = 4000
-    End If
+    exchangeRate  = IIF(ActiveSheet.Range("quot_exchange_rate").Value > 0,ActiveSheet.Range("quot_exchange_rate").Value,4000)
+
     ' totalDeposit      = 0
     ' totalBalance      = totalAmount + totalVat - (totalDiscount + totalDeposit)
-
-    Dim activeWorkbook, wbDatabase As Workbook
-    Dim ws_product, ws_file_setting As Worksheet
-    Dim databasePath, databaseFile As String
-    Dim rngProductList As Range
-
     Set activeWorkbook   = Workbooks("index.xlsm")
     Set ws_add_quote     = activeWorkbook.Sheets("AddQuotation")
-    Set ws_product     = activeWorkbook.Sheets("ProductList")
-    Set rngProductList = ws_product.Range("C8:AA" & ws_product.Cells(Rows.Count,"C").End(xlUp).Row)
+    Set ws_product       = activeWorkbook.Sheets("ProductList")
+    Set rngProductList   = ws_product.Range("C8:AA" & ws_product.Cells(Rows.Count,"C").End(xlUp).Row)
 
     If confirmBoxAlert = vbYes And checkDatabaseFile = TRUE  Then
 
@@ -175,27 +182,15 @@ Public Sub AddQuotation()
         databaseFile        = databasePath & "database_kscm.xlsm"
         dataInputPath       = ws_file_setting.Range("data_input_path").value
 
-        ' Dim check_access As Integer
-        ' check_access = 0 
-        If (IsWorkbookOpen(CStr(databaseFile)) = FALSE) Then
-            Set wbDatabase = Workbooks.Open(databaseFile)  'add here the path of your text file
-            ' check_access = 1
-        End If
-
+        If (IsWorkbookOpen(CStr(databaseFile)) = FALSE) Then Set wbDatabase = Workbooks.Open(databaseFile)  'add here the path of your text file
         Run resetAllFilter()
         Run resetWorkSheetsFilter()
 
-        quotStatus = quotStatus * 1
-
         If quotStatus > 0 Then
-            If quotDate = "" Or priceTypeId = "" Or customerId = "" Or totalAmount = 0 Then
-                MsgBox "Please Select require field, try again."
-                Exit Sub
+            If IsEmpty(quotDate) Or IsEmpty(priceTypeId) Or IsEmpty(customerId) Or totalAmount = 0 Then
+                MsgBox "Please Select require field, try again.":Exit Sub
             Else
-                Dim access As Integer
-                access = 0
                 If totalAmount > 0 Then
-
                     '***Start save quotation***
                     Set ws_quot_data     = wbDatabase.Sheets("QuoteData")
                     Set ws_quot_detail   = wbDatabase.Sheets("QuoteDetailData")
@@ -211,11 +206,7 @@ Public Sub AddQuotation()
                     Set item_row         = activeWorkbook.Sheets("AddQuotation").Range("I8:AM87")
 
                     'insert quotation data
-                    If (totalVat<=0) Then 
-                        vatCal          = 0
-                        vatSettingId    = 1
-                        vatPercent      = 0
-                    End If
+                    If (totalVat<=0) Then vatCal=0:vatSettingId=1:vatPercent=0
 
                     quotData.Cells(quotId,1)   = quotId 'id
                     quotData.Cells(quotId,2)   = quotCode 'quot code
@@ -229,9 +220,9 @@ Public Sub AddQuotation()
                     quotData.Cells(quotId,10)  = priceTypeId 'price type id
                     quotData.Cells(quotId,11)  = exchangeRate 'exchange rate
 
-                    quotData.Cells(quotId,12)  = vatPercent 'vat percent
-                    quotData.Cells(quotId,13)  = vatSettingId 'vat setting id
-                    quotData.Cells(quotId,14)  = vatCal 'vat calculate before and after discount
+                    quotData.Cells(quotId,12)  = IIF(vatPercent>0,vatPercent,"") 'vat percent
+                    quotData.Cells(quotId,13)  = IIF(vatSettingId=1,1,vatSettingId) 'vat setting id
+                    quotData.Cells(quotId,14)  = IIF(vatCal>0,vatCal,"") 'vat calculate before and after discount
                     quotData.Cells(quotId,15)  = discountAmount 'discount amount
                     quotData.Cells(quotId,16)  = discountPercent 'discount percent
 
@@ -258,7 +249,6 @@ Public Sub AddQuotation()
                     For a = 1 To item_row.Rows.Count
                         If item_row.Cells(a,1) <> "" Then 'old condition => WorksheetFunction.Count(rng.Rows(a)) <> 0
                             'insert quotation detail
-                            conversion          = 1
                             productId           = item_row.Cells(a,1)
                             productCode         = item_row.Cells(a,3)
                             productName         = Application.VLookup(CInt(productId), rngProductList, 6, False) 'MID(Split(item_row.Cells(a,5),"#")(0),7,100)
@@ -269,24 +259,17 @@ Public Sub AddQuotation()
                             expiredDate         = item_row.Cells(a,10)
                             newUnitPrice        = item_row.Cells(a,12)
                             unitPriceByUom      = item_row.Cells(a,13)
-                            disItem             = FormatNumber(item_row.Cells(a,15), 4, , , vbTrue)
+                            disItem             = CDec(item_row.Cells(a,15))
                             totalPrice          = FormatNumber(item_row.Cells(a,17), 4, , , vbTrue)
                             remark              = item_row.Cells(a,18)
-                            If (item_row.Cells(a,19)>0) Then
-                                conversion      = item_row.Cells(a,19)
-                            End If
+                            conversion          = IIF(item_row.Cells(a,19)>0,item_row.Cells(a,19),1)
                             smallValUom         = item_row.Cells(a,20)
                             totalDisItem        = FormatNumber(item_row.Cells(a,21), 4, , , vbTrue)
                             unitCostByUom       = FormatNumber(item_row.Cells(a,22), 4, , , vbTrue)
                             'unitCostBigUom      = Format(item_row.Cells(a,23), 4, , , vbTrue)
                             unitPriceBigUom     = FormatNumber(item_row.Cells(a,24), 4, , , vbTrue)
                             itemType            = item_row.Cells(a,25) '1 : product, 2:service
-
-                            If (newUnitPrice > 0 ) Then 
-                                unitPrice = FormatNumber(newUnitPrice, 4, , , vbTrue)
-                            Else
-                                unitPrice = FormatNumber(unitPriceByUom, 4, , , vbTrue)
-                            End If
+                            unitPrice           = IIF(newUnitPrice > 0,FormatNumber(newUnitPrice, 4, , , vbTrue),FormatNumber(unitPriceByUom, 4, , , vbTrue))
 
                             If (itemType =1) Then
                                 quotDetailData.Cells(quotDetailId, 1)   = quotDetailId 'id
@@ -300,7 +283,7 @@ Public Sub AddQuotation()
                                 quotDetailData.Cells(quotDetailId, 9)   = qty 'qty
                                 quotDetailData.Cells(quotDetailId, 10)  = qtyFree 'qty free
                                 quotDetailData.Cells(quotDetailId, 11)  = productUoM 'uom
-                                quotDetailData.Cells(quotDetailId, 12)  = productUoMId 'uom id
+                                quotDetailData.Cells(quotDetailId, 12)  = CInt(MID(productUoM,1,3)) 'uom id
                                 quotDetailData.Cells(quotDetailId, 13)  = conversion 'uom conversion
                                 quotDetailData.Cells(quotDetailId, 14)  = "" 'discount id
                                 quotDetailData.Cells(quotDetailId, 15)  = disItem 'discount amount
@@ -325,7 +308,7 @@ Public Sub AddQuotation()
                                 ws_quot_service.Cells(quotServiceId + 7, "J")  = productName 'service name
                                 ws_quot_service.Cells(quotServiceId + 7, "K")  = qty 'qty
                                 ws_quot_service.Cells(quotServiceId + 7, "L")  = productUoM 'uom
-                                ws_quot_service.Cells(quotServiceId + 7, "M")  = productUoMId 'uom id
+                                ws_quot_service.Cells(quotServiceId + 7, "M")  = CInt(Mid(productUoM, 1, 3)) 'uom id
                                 ws_quot_service.Cells(quotServiceId + 7, "N")  = conversion 'uom conversion
                                 ws_quot_service.Cells(quotServiceId + 7, "O")  = "" 'discount id
                                 ws_quot_service.Cells(quotServiceId + 7, "P")  = disItem 'discount amount
@@ -344,7 +327,6 @@ Public Sub AddQuotation()
                         End If
                     Next a
                     '*******End save quotation*******
-                    access = 1
                 End If
 
                 '***********Reset field after save*****************
