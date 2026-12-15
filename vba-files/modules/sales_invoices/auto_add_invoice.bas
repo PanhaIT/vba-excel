@@ -215,7 +215,7 @@ Public Function generateAutoItemsInvoice(targetAmount As Variant, _
     Loop
 End Function
 
-Public Function checkItemCodeExists(ByVal searchCode As String, ByVal codeArray As Variant) As Boolean
+Private Function checkItemCodeExists(ByVal searchCode As String, ByVal codeArray As Variant) As Boolean
     Dim item As Variant
     For Each item In codeArray
         If StrComp(item, searchCode, vbTextCompare) = 0 Then checkItemCodeExists = True:Exit Function
@@ -223,7 +223,7 @@ Public Function checkItemCodeExists(ByVal searchCode As String, ByVal codeArray 
     checkItemCodeExists = False
 End Function
 
-Public Function getProductPriceByUom(productId AS Long, _
+Private Function getProductPriceByUom(productId AS Long, _
                                     branchId AS Long, _
                                     priceTypeId AS Long, _
                                     uomId AS Long, _

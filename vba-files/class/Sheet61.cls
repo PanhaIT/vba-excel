@@ -165,7 +165,7 @@ Private Sub PurchaseBillComboBox_Change()
         Set rngPurchaseBillList  = ws_inv_data.Range("C8:AP" & lastRowPurchase)
         Set rangeInvDetailId     = ws_inv_item_data.Range("C8:C" & lastRowPurchaseDetail)
         Set rngPbServiceId       = ws_pb_service.Range("C8:C" & lastRowPurchaseService)
-        Set rngPbDetail          = ws_inv_item_data.Range("C8:Z" & lastRowPurchaseDetail)
+        Set rngPbDetail          = ws_inv_item_data.Range("C8:AE" & lastRowPurchaseDetail)
 
         purchaseId               = CLng(Split(Me.PurchaseBillComboBox.Value, "#")(1))
         PbCode                   = Split(Me.PurchaseBillComboBox.Value, "#")(0)

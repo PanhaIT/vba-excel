@@ -121,7 +121,7 @@ Private Sub InvoiceNormalComboBox_Change()
         lastInvServiceId     = ws_inv_service_data.Cells(Rows.Count, "C").end(xlUp).row
 
         arrSalesInvoice      = ws_inv_data.Range("C8:C" & ws_inv_data.Cells(Rows.Count, "C").end(xlUp).row) 'invoice_list2
-        arrInvoiceDetailId         = ws_inv_item_data.Range("D8:D" & lastInvoiceDetailId) 'invoice id list
+        arrInvoiceDetailId   = ws_inv_item_data.Range("D8:D" & lastInvoiceDetailId) 'invoice id list
         arrInvoiceServiceId  = ws_inv_service_data.Range("D8:D" & lastInvServiceId)
 
         Set rngInvoiceList   = ws_inv_data.Range("C8:AI" & ws_inv_data.Cells(Rows.Count, "C").end(xlUp).row) 'invoice_list2
