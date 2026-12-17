@@ -209,7 +209,7 @@ Public Function generateAutoItemsInvoice(targetAmount As Variant, _
             invRow = invRow + 1
         End If
 
-        If (dicRowAdded.Count = 14) Then  exit Do
+        If (dicRowAdded.Count = 14) Then exit Do
         existItem.Remove rndIndex
         attempts = attempts + 1
     Loop

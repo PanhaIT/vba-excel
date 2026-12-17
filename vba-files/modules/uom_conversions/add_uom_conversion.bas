@@ -36,13 +36,14 @@ Public  Sub addUomConversion()
 
     If (uomConCount > 1) Then
         If (smallValUom > 0 And middleValUom > 0) Then
-            If (smallValUom Mod middleValUom) <> 0 Then MsgBox "The middle Unit of Measure (UoM) must be divided by the small unit." exit sub
+            If (smallValUom Mod middleValUom) <> 0 Then MsgBox "The middle Unit of Measure (UoM) must be divided by the small unit.":exit sub
         End If
-        If (middleValUom = "" Or middleValUom <=0) Then MsgBox "Middle uom value must be bigger than zero and divided by the small uom value" exit sub
+        If (middleValUom = "" Or middleValUom <=0) Then MsgBox "Middle uom value must be bigger than zero and divided by the small uom value":exit sub
     End If
     
     checkExistConversion = CheckExitUomConversion(CInt(mainUomId),1)
-    k = 0
+    Dim i As Long
+    Dim k As Long: k = 0
     If (checkExistConversion=0) Then
         For i = 1 To uomConCount
             lastRowUomCon = ws_uom_con.Cells(Rows.Count,"C").End(xlUp).Row - 6
@@ -86,10 +87,7 @@ Private  Function CheckExitUomConversion(fromUomId As Integer,isActive As Intege
     lastUomConRow   = ws_uom_con.Cells(Rows.Count, "C").End(xlUp).Row - 6
     checkExistTmp = 0
     For i = 1 To lastUomConRow
-        If (fromUomId = rngUomCon.Cells(i, 2) And isActive = 1) Then
-            checkExistTmp = 1
-            Exit For
-        End If
+        If (fromUomId = rngUomCon.Cells(i, 2) And isActive = 1) Then checkExistTmp = 1:Exit For
     Next i
     CheckExitUomConversion = checkExistTmp
 End Function

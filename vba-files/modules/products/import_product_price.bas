@@ -37,14 +37,20 @@ Private Sub importProductPriceByUom()
 
     Dim activeWorkbook As Workbook
     Dim ws_import_pro, ws_price_his, ws_product,ws_uom_con,ws_pro_price As Worksheet
-    Dim i,j,k,m,n,p,q, productId, productUomId, branchId, priceTypeId, ImportProductPriceId, totalRowProductImport,setType,checkExist As Integer
-    Dim productCode, productName, messageBox, priceTypeLatinName,priceTypeName As String
-    Dim unitCost, lastSellingPrice, newAmount, oldUnitCost,oldAmountBefore, oldAmount As Double
-    Dim ImportProductPriceData,rngProPriceHis,rngProductList,rngPriceType As Range
+    Dim i,j,k,m,n,p,q, productId, productUomId, branchId, priceTypeId, ImportProductPriceId, totalRowProductImport,setType,checkExist,productReorder As Integer
+    Dim productCode,productBarcode, productName, messageBox, priceTypeLatinName,priceTypeName AS String
+    Dim productNameOther, productGroup,productBrand,productSpec,productDescription As String
+    Dim unitCost, unitPrice, lastSellingPrice, newAmount, oldUnitCost,oldAmountBefore, oldAmount As Double
+    Dim ImportProductPriceData,rngProPriceHis,rngProductList,rngPriceType, productPriceData As Range
     Dim createdDate As Date
     Dim uomConversionId, checkExistPrice, uomName, arrPriceType, arrUomId As Variant
     Dim alertMsgBox As VbMsgBoxResult
     Dim isActive, totalRowProductPrice, productPriceId, mainUomId, lastColumn, lastProductRow, checkProductId,checkBranchId,checkPriceTypeId,checkUomId,checkSetType,checkIsActive As Integer
+
+    Dim endingStock As Long
+    Dim smallValueUom,isNotForSales,isLotsNumber,isExpiredDate,isWarranty,itemType As Integer
+    Dim productUom As String
+    Dim totalUomConversion, totalPriceType As Integer
 
     Set activeWorkbook   = Workbooks("index.xlsm")
     Set ws_import_pro    = activeWorkbook.Sheets("ImportProductPrice")
@@ -68,18 +74,12 @@ Private Sub importProductPriceByUom()
     branchId              = ActiveSheet.Range("import_pro_branch_id").Value
     createdDate           = Format(Now(), "yyyy/mm/dd hh:mm:ss")
 
-    ' debug.Print "totalRowProductPrice=" totalRowProductPrice & " , productPriceId=" & productPriceId
-    ' exit sub
-    If ActiveSheet.Range("F2").Value = "" Then
-        MsgBox "Please select branch name."
-        Exit Sub
-    End If
+    If ActiveSheet.Range("F2").Value = "" Then MsgBox "Please select branch name.":Exit Sub
 
-    ' debug.Print "totalRowProductImport=" & totalRowProductImport
-    ' totalRowProductImport = 10
     If (alertMsgBox = vbYes) Then
-        ' totalRowProductImport = 176
+        'totalRowProductImport = 1
         lastColumn = 27 ' total colum from product no. to Total Price Type
+        'loop import product, in each row there are multiple uom and product price type
         For i = 1 To totalRowProductImport
             productId            = ImportProductPriceData.Cells(i+1, 1)
             productCode          = ImportProductPriceData.Cells(i+1, 4)
@@ -113,8 +113,10 @@ Private Sub importProductPriceByUom()
             isActive             = 1
             m = 1 '176-179
 
+            'loop product price type retail or wholdsale price...
             For j = 0 To totalPriceType - 1
-                For k = 0 To totalUomConversion - 1
+                'loop uom, in one product/item has multi uom
+                For k = 0 To totalUomConversion - 1 'totalUomConversion = number uom for one product/item. Ex: (1,2,3...)
                     priceTypeId    = CInt(arrPriceType(j))
                     priceTypeName  = Application.VLookup(priceTypeId, rngPriceType, 3, False) 'MID(ImportProductPriceData.Cells(i, 3),4,100)
 
@@ -125,7 +127,7 @@ Private Sub importProductPriceByUom()
                             productUomId  = Split(ImportProductPriceData.Cells(i+1, 26),",")(k)
                         End If
                         
-                        Dim conversion, countMiddleUom,countSmallUom, index,index1 As Integer
+                        Dim smallUomId, conversion, countMiddleUom,countSmallUom, index,index1 As Integer
                         Dim criteriaRange, criteriaRange1, criteriaRange2, criteriaRange3,criteriaRange4 As Range
                         Dim middleValUom,middleUomId, priceByUom, priceBigUom As Double
 
@@ -136,7 +138,6 @@ Private Sub importProductPriceByUom()
                         Set criteriaRange2 = ws_uom_con.Range("E8:E500") 'to uom id
                         Set criteriaRange3 = ws_uom_con.Range("I8:I500") 'is small uom , 0=big uom, 1:small uom
                         Set criteriaRange4 = ws_uom_con.Range("J8:J500") 'is_active
-                        'priceByUom = ImportProductPriceData.Cells(i+1, lastColumn + m) 
 
                         'Check main uom
                         If (productUomId = CInt(Split(ImportProductPriceData.Cells(i+1, 26),",")(k))) Then
@@ -162,88 +163,23 @@ Private Sub importProductPriceByUom()
                             End If
                         End If
 
-                        If (conversion = 1 ) Then 
-                            priceByUom = unitPrice
-                            'priceByUom = ImportProductPriceData.Cells(i+1, lastColumn + m)  * (smallValueUom / conversion) 'pirce by uom and price type get from unit price
-                        Else
-                            priceByUom = ImportProductPriceData.Cells(i+1, lastColumn + m)  'ImportProductPriceData.Cells(i+1, lastColumn + m)  * (smallValueUom / conversion)
+                        'Ex:1ton=20be=1000kg, 1box=12pcs
+                        If (totalUomConversion = 1) Then
+                            priceByUom = IIF(ImportProductPriceData.Cells(i+1, lastColumn + m) > 0,ImportProductPriceData.Cells(i+1, lastColumn + m),unitPrice)
+                        ElseIf (totalUomConversion > 1) Then
+                            If (conversion = 1) Then
+                                priceByUom = IIF(unitPrice > 0,unitPrice,ImportProductPriceData.Cells(i+1, lastColumn + m) * (smallValueUom / conversion))
+                            Else
+                                priceByUom = IIF(ImportProductPriceData.Cells(i+1, lastColumn + m) > 0,ImportProductPriceData.Cells(i+1, lastColumn + m) * (smallValueUom / conversion),unitPrice / conversion)
+                            End If
                         End If
-                        
-                        unitCost   = unitCost / conversion
-                        ' debug.Print "smallValueUom=" & smallValueUom & " , conversion=" & conversion
-                        ' debug.Print "productCode=" & productCode & ", unitCost = " & unitCost & "=> price = " & ImportProductPriceData.Cells(i+1, lastColumn + m) & " , priceByUom=" & priceByUom
-                        
-                        ' smallValueUom=10 , conversion=1
-                        ' productCode=DKS0209, unitCost = 1.75=> price = 0.25 , priceByUom=0.25
-                        ' smallValueUom=10 , conversion=10
-                        ' productCode=DKS0209, unitCost = 0.175=> price = 0.25 , priceByUom=0.25
+                        unitCost = unitCost / conversion
 
                         If (priceByUom >= 0) Then
                             checkExist = checkAmountInProductPrice(CInt(productId),CInt(branchId),CInt(priceTypeId),CInt(productUomId),CInt(setType),CInt(isActive))
-                            ' Debug.Print "checkExist=" & checkExist & " , Unit Cost = " & unitCost & " ,unitPrice = " & unitPrice & " ,product code = " & productCode & " => price type id in product = " & priceTypeId & ", price by uom=" & priceByUom & " ,priceTypeName=" & priceTypeName & " ,productUomId=" & productUomId & " , conversion =" & conversion
-                        
                             If (checkExist=1) Then 'checkExist = checkExistPrice(k)
-                                '1= exist price => update price
-                                ' For m = 1 To totalRowProductPrice
-                                '     If (productId = productPriceData.Cells(m, 2) AND branchId = productPriceData.Cells(m, 5) And priceTypeId = productPriceData.Cells(m, 6) And uomConversionId(k) * 1 =  productPriceData.Cells(m, 7) And productPriceData.Cells(m, 15) = setType And productPriceData.Cells(m, 18) =1) Then
-                                '         If (productPriceData.Cells(m, 12) > 0) Then
-                                '             'Insert unit cost history
-                                '             n = ws_price_his.Cells(Rows.Count, "C").End(xlUp).Row - 6
-                                '             rngProPriceHis.Cells(n, 1)  = n 'id
-                                '             rngProPriceHis.Cells(n, 2)  = productPriceData.Cells(m, 2) 'product id
-                                '             rngProPriceHis.Cells(n, 3)  = productPriceData.Cells(m, 3) 'product code
-                                '             rngProPriceHis.Cells(n, 4)  = productPriceData.Cells(m, 4) 'product name
-                                '             rngProPriceHis.Cells(n, 5)  = productPriceData.Cells(m, 5) 'branch id
-                                '             rngProPriceHis.Cells(n, 6)  = productPriceData.Cells(m, 6) 'price type id
-                                '             rngProPriceHis.Cells(n, 7)  = productPriceData.Cells(m, 7) 'uom id
-                                '             rngProPriceHis.Cells(n, 8)  = productPriceData.Cells(m, 8) 'Uom Name
-                                '             rngProPriceHis.Cells(n, 9)  = productPriceData.Cells(m, 9) 'Price Type Name
-                                '             rngProPriceHis.Cells(n, 10) = productPriceData.Cells(m, 10) 'old unit cost
-                                '             rngProPriceHis.Cells(n, 11) = productPriceData.Cells(m, 11) 'amount before
-                                '             rngProPriceHis.Cells(n, 12) = productPriceData.Cells(m, 12) 'amount
-                                '             rngProPriceHis.Cells(n, 13) = productPriceData.Cells(m, 13) 'percent
-                                '             rngProPriceHis.Cells(n, 14) = productPriceData.Cells(m, 14) 'add on
-                                '             rngProPriceHis.Cells(n, 15) = productPriceData.Cells(m, 15) 'set type
-                                '             rngProPriceHis.Cells(n, 16) = productPriceData.Cells(m, 16) 'created
-                                '             rngProPriceHis.Cells(n, 17) = productPriceData.Cells(m, 17) 'created by
-                                '             rngProPriceHis.Cells(n, 18) = productPriceData.Cells(m, 18) 'is active
-                                '             productPriceData.Cells(m, 12) = priceByUom(k) 'Update exist price in product price list
-                                '         End If
-                                '     End If
-                                '     messageBox = "Product price is ready updated."
-                                ' Next m
+                                'backup price here
                             ElseIf (checkExist=0) Then 'checkExist = checkExistPrice(k)
-                                ' 0= not exist price => insert new price in product price list
-
-                                ' productId            = ImportProductPriceData.Cells(i+1, 1)
-                                ' productCode          = ImportProductPriceData.Cells(i+1, 4)
-                                ' productBarcode       = ImportProductPriceData.Cells(i+1, 4)
-                                ' productName          = ImportProductPriceData.Cells(i+1, 6)
-                                ' productNameOther     = ImportProductPriceData.Cells(i+1, 7)
-                                ' productGroup         = ImportProductPriceData.Cells(i+1, 8)
-
-                                ' productBrand         = ImportProductPriceData.Cells(i+1, 9)
-                                ' productSpec          = ImportProductPriceData.Cells(i+1, 10)
-                                ' productDescription   = ImportProductPriceData.Cells(i+1, 11)
-                                ' productReorder       = ImportProductPriceData.Cells(i+1, 12)
-                                ' unitCost             = ImportProductPriceData.Cells(i+1, 13)
-                                ' unitPrice            = ImportProductPriceData.Cells(i+1, 14)
-
-                                ' endingStock          = ImportProductPriceData.Cells(i+1, 15)
-                                ' smallValueUom        = ImportProductPriceData.Cells(i+1, 16)
-                                ' isNotForSales        = ImportProductPriceData.Cells(i+1, 17)
-                                ' isLotsNumber         = ImportProductPriceData.Cells(i+1, 18)
-                                ' isExpiredDate        = ImportProductPriceData.Cells(i+1, 19)
-                                ' isWarranty           = ImportProductPriceData.Cells(i+1, 20)
-
-                                ' itemType             = ImportProductPriceData.Cells(i+1, 21)
-                                ' productUom           = ImportProductPriceData.Cells(i+1, 22)
-                                ' mainUomId            = CInt(MID(ImportProductPriceData.Cells(i+1, 22),1,3))
-                                ' totalUomConversion   = ImportProductPriceData.Cells(i+1, 25)
-                                ' arrUomId             = ImportProductPriceData.Cells(i+1, 26)
-                                ' productUomId         = CInt(MID(ImportProductPriceData.Cells(i+1, 22),1,3))
-                                ' totalPriceType       = ImportProductPriceData.Cells(i+1, 27)
-                                
                                 productPriceData.Cells(productPriceId, 1)  = productPriceId 'id
                                 productPriceData.Cells(productPriceId, 2)  = productId 'product id
                                 productPriceData.Cells(productPriceId, 3)  = productCode 'product code
@@ -265,20 +201,12 @@ Private Sub importProductPriceByUom()
                                 productPriceId = productPriceId + 1
                                 messageBox = "New product price saved successful."
                             End If
-
-                            'Update price by uom in product list
-                            ' lastProductRow = ws_product.Cells(Rows.Count, "C").End(xlUp).Row - 7
-                            ' For p = 1 To lastProductRow
-                            '     If (productId = rngProductList.Cells(p, 1) And productUomId = CInt(uomConversionId(k))) Then 
-                            '         rngProductList.Cells(p, 15) = CInt(priceByUom(k)) 'Unit Price
-                            '     End If
-                            ' Next p
                         End If
                     End If
                 Next k
                 m = m + 1
             Next j
-            debug.Print "**********************************************************"
+            ' debug.Print "**********************************************************"
         Next i
 
         OnEnd
@@ -290,26 +218,25 @@ End Sub
 
 Private  Function checkAmountInProductPrice(productId As Integer,branchId As Integer, priceTypeId As Integer, uomId As Integer, setType As integer, isActive As Integer) As Integer
     Dim ws_import_pro As Worksheet
-    Dim i,j,k,ImportProductPriceId As Integer
-    Dim checkExistTmp As Integer
+    Dim i,j,k,ImportProductPriceId,checkProductId,checkBranchId,checkPriceTypeId As Integer
+    Dim checkExistTmp,checkUomId,checkSetType,checkIsActive As Integer
     Dim ImportProductPriceData As Range
 
     Set ws_import_pro          = Sheets("ImportProductPrice")
     Set ImportProductPriceData = Sheets("ImportProductPrice").Range("C28:T28")
     ImportProductPriceId       = ws_import_pro.Cells(Rows.Count, "C").End(xlUp).Row - 27
 
-    If (productId >0  And priceTypeId >0 And uomId >0) Then
+    If (productId > 0  And priceTypeId > 0 And uomId > 0) Then
         For i = 1 To ImportProductPriceId
-            checkProductId    = ImportProductPriceData.Cells(i, 2)
-            checkBranchId     = ImportProductPriceData.Cells(i, 5)
-            checkPriceTypeId  = ImportProductPriceData.Cells(i, 6)
-            checkUomId        = ImportProductPriceData.Cells(i, 7)
-            checkSetType      = ImportProductPriceData.Cells(i, 15)
-            checkIsActive     = ImportProductPriceData.Cells(i, 18)
+            checkProductId      = val(ImportProductPriceData.Cells(i, 2))
+            checkBranchId       = val(ImportProductPriceData.Cells(i, 5))
+            checkPriceTypeId    = val(ImportProductPriceData.Cells(i, 6))
+            checkUomId          = val(ImportProductPriceData.Cells(i, 7))
+            checkSetType        = val(ImportProductPriceData.Cells(i, 15))
+            checkIsActive       = val(ImportProductPriceData.Cells(i, 18))
         
             If (productId = checkProductId AND branchId = checkBranchId And priceTypeId = checkPriceTypeId And uomId=checkUomId And setType = checkSetType And isActive = checkIsActive) Then
-                checkExistTmp = 1
-                Exit For
+                checkExistTmp = 1:Exit For
             Else
                 checkExistTmp = 0
             End If
@@ -317,5 +244,5 @@ Private  Function checkAmountInProductPrice(productId As Integer,branchId As Int
     Else
         checkExistTmp = 0
     End If
-    checkAmountInImportProductPrice = checkExistTmp
+    checkAmountInProductPrice = checkExistTmp
 End Function
