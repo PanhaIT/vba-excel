@@ -76,6 +76,7 @@ Private Sub AddProductPriceByUom()
                 checkExistPrice      = Split(rngProPriceInput.Cells(i, 22),";") '1:exist, 0:not exist
                 newAmount            = 0
                 isActive             = 1
+                debug.print "priceTypeId=" & priceTypeId & 
 
                 'Insert/update price by each uom
                 k = 0

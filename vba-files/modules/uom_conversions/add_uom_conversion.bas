@@ -42,8 +42,7 @@ Public  Sub addUomConversion()
     End If
     
     checkExistConversion = CheckExitUomConversion(CInt(mainUomId),1)
-    Dim i As Long
-    Dim k As Long: k = 0
+    Dim i As Long, k As Long: k = 0
     If (checkExistConversion=0) Then
         For i = 1 To uomConCount
             lastRowUomCon = ws_uom_con.Cells(Rows.Count,"C").End(xlUp).Row - 6
