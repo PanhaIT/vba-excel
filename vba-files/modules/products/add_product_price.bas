@@ -1,4 +1,5 @@
-Attribute VB_Name = "add_product_price"
+' This is the main subroutine to process product prices and update them in the database
+Sub ProcessProductPrices()
 Option Explicit
 
 Private Sub AddProductPriceByUom()
@@ -76,7 +77,6 @@ Private Sub AddProductPriceByUom()
                 checkExistPrice      = Split(rngProPriceInput.Cells(i, 22),";") '1:exist, 0:not exist
                 newAmount            = 0
                 isActive             = 1
-                debug.print "priceTypeId=" & priceTypeId & 
 
                 'Insert/update price by each uom
                 k = 0
@@ -152,6 +152,7 @@ Private Sub AddProductPriceByUom()
                                     If CInt(smallUomId) = Val(uomConversionId(k)) Then conversion = productSmallValUom
                                 End If
 
+                                'import product price
                                 productPriceData.Cells(productPriceId, 1)  = productPriceId 'id
                                 productPriceData.Cells(productPriceId, 2)  = productId 'product id
                                 productPriceData.Cells(productPriceId, 3)  = productCode 'product code

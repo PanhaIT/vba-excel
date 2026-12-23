@@ -127,6 +127,7 @@ Private Sub importProductPriceByUom()
                             productUomId  = Split(ImportProductPriceData.Cells(i+1, 26),",")(k)
                         End If
                         
+                        'define variables uom conversion
                         Dim smallUomId, conversion, countMiddleUom,countSmallUom, index,index1 As Integer
                         Dim criteriaRange, criteriaRange1, criteriaRange2, criteriaRange3,criteriaRange4 As Range
                         Dim middleValUom,middleUomId, priceByUom, priceBigUom As Double
